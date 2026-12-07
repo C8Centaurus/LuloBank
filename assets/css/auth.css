@@ -2,22 +2,23 @@
 :root {
   color-scheme: dark;
 
-  /* Paleta del proyecto */
-  --verde-lima: #E8FF00;       /* acciones principales */
-  --azul-oscuro: #202538;      /* fondo general */
-  --azul-secundario: #303952;  /* tarjetas y navegación */
-  --blanco: #FFFFFF;           /* texto sobre fondo oscuro */
-  --gris-claro: #F4F5F7;       /* tarjetas claras */
-  --gris-azulado: #A0AEC0;     /* texto secundario */
-  --lavanda: #EBD9FF;          /* tarjetas de productos */
-  --azul-pastel: #D9F1FC;      /* tarjetas de productos */
-  --durazno: #FFE3D8;          /* tarjetas de productos */
-  --amarillo-pastel: #FFF4B5;  /* tarjetas de productos */
-  --exito: #22C55E;            /* estados positivos */
-  --error: #EF4444;            /* alertas y errores */
+  /* Paleta */
+  --verde-lima: #E8FF00;       
+  --azul-oscuro: #202538;      
+  --azul-secundario: #303952;  
+  --blanco: #FFFFFF;           
+  --gris-claro: #F4F5F7;      
+  --gris-azulado: #A0AEC0;     
+  --lavanda: #EBD9FF;          
+  --azul-pastel: #D9F1FC;      
+  --durazno: #FFE3D8;          
+  --amarillo-pastel: #FFF4B5;  
+  --exito: #22C55E;           
+  --error: #EF4444;           
 }
 
 .fondo {
+  font-family: "Plus Jakarta Sans", Arial, sans-serif;
   background: var(--azul-oscuro);
   color: var(--blanco);
 }
@@ -35,10 +36,11 @@
 
 .campo {
   width: 100%;
-  margin-top: 0.375rem;
+  margin-top: 8px;
   padding: 0.75rem 1rem;
   border: 1px solid transparent;
-  border-radius: 0.75rem;
+  border-radius: 8px;
+  font-size: 16px;
   background: var(--azul-secundario);
   color: var(--blanco);
 }
@@ -57,11 +59,11 @@ input[type="checkbox"] { accent-color: var(--verde-lima); }
 
 .boton {
   width: 100%;
-  padding: 0.875rem;
+  padding: 12px;
   border-radius: 0.75rem;
   background: var(--verde-lima);
   color: var(--azul-oscuro);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
