@@ -1,0 +1,80 @@
+/* Vistas de login y registro */
+:root {
+  color-scheme: dark;
+
+  /* Paleta del proyecto */
+  --verde-lima: #E8FF00;       /* acciones principales */
+  --azul-oscuro: #202538;      /* fondo general */
+  --azul-secundario: #303952;  /* tarjetas y navegación */
+  --blanco: #FFFFFF;           /* texto sobre fondo oscuro */
+  --gris-claro: #F4F5F7;       /* tarjetas claras */
+  --gris-azulado: #A0AEC0;     /* texto secundario */
+  --lavanda: #EBD9FF;          /* tarjetas de productos */
+  --azul-pastel: #D9F1FC;      /* tarjetas de productos */
+  --durazno: #FFE3D8;          /* tarjetas de productos */
+  --amarillo-pastel: #FFF4B5;  /* tarjetas de productos */
+  --exito: #22C55E;            /* estados positivos */
+  --error: #EF4444;            /* alertas y errores */
+}
+
+.fondo {
+  background: var(--azul-oscuro);
+  color: var(--blanco);
+}
+
+.aviso {
+  background: var(--amarillo-pastel);
+  color: var(--azul-oscuro);
+}
+
+.panel-marca { background: var(--azul-secundario); }
+
+.texto-acento { color: var(--verde-lima); }
+.texto-secundario { color: var(--gris-azulado); }
+.texto-error { color: var(--error); }
+
+.campo {
+  width: 100%;
+  margin-top: 0.375rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: var(--azul-secundario);
+  color: var(--blanco);
+}
+
+.campo::placeholder { color: var(--gris-azulado); }
+
+.campo:focus {
+  outline: 2px solid var(--verde-lima);
+  outline-offset: 2px;
+}
+
+.campo:user-valid { border-color: var(--exito); }
+.campo:user-invalid { border-color: var(--error); }
+
+input[type="checkbox"] { accent-color: var(--verde-lima); }
+
+.boton {
+  width: 100%;
+  padding: 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--verde-lima);
+  color: var(--azul-oscuro);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton:hover { filter: brightness(0.92); }
+
+.boton:focus-visible {
+  outline: 2px solid var(--blanco);
+  outline-offset: 2px;
+}
+
+.enlace {
+  color: var(--verde-lima);
+  font-weight: 600;
+}
+
+.enlace:hover { text-decoration: underline; }
