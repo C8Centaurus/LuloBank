@@ -4,22 +4,21 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Tipografía Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../assets/css/operations.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-
     <title>Lulo Bank - Operaciones</title>
-
 </head>
 
 <body class="antialiased min-h-screen flex flex-col lg:flex-row">
 
-    <!-- sidebar -->
+    
     <aside
         class="lulo-sidebar w-full lg:w-64 border-b lg:border-b-0 lg:border-r flex flex-col justify-between p-6 shrink-0">
         <div>
@@ -27,19 +26,20 @@
                 <a href="#" class="text-[#E8FF00] text-3xl font-extrabold tracking-tight">
                     lulo.
                 </a>
-                <button id="mobile-menu-btn" aria-label="Abrir menú"
-                    class="lg:hidden p-2 rounded-lg text-[#A0AEC0] hover:text-white">
+                <button id="mobile-menu-btn" type="button" aria-label="Abrir menú"
+                    class="lg:hidden p-2 rounded-lg text-[#A0AEC0] hover:text-white cursor-pointer">
                     <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
 
-            <nav id="sidebar-nav" class="hidden lg:flex flex-col gap-2 mt-6 lg:mt-0">
+            <nav id="sidebar-nav" aria-label="Navegación principal" class="hidden lg:flex flex-col gap-2 mt-6 lg:mt-0">
                 <a href="#" class="lulo-nav-item flex items-center gap-3.5 px-4 py-3 text-[16px]">
                     <i data-lucide="home" class="w-5 h-5"></i>
                     <span>Inicio</span>
                 </a>
 
-                <a href="#" class="lulo-nav-item lulo-nav-item--active flex items-center gap-3.5 px-4 py-3 text-[16px]">
+                <a href="#" aria-current="page"
+                    class="lulo-nav-item lulo-nav-item--active flex items-center gap-3.5 px-4 py-3 text-[16px]">
                     <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
                     <span>Operaciones</span>
                 </a>
@@ -67,14 +67,14 @@
         </div>
 
         <div class="hidden lg:block pt-6">
-            <a href="#" class="lulo-nav-item flex items-center gap-3.5 px-4 py-3 text-[16px]">
+            <a href="#" id="logout-btn" class="lulo-nav-item flex items-center gap-3.5 px-4 py-3 text-[16px]">
                 <i data-lucide="log-out" class="w-5 h-5"></i>
                 <span>Cerrar sesión</span>
             </a>
         </div>
     </aside>
 
-   
+    
     <main class="flex-1 p-6 md:p-8 lg:px-12 lg:py-8 max-w-6xl mx-auto w-full">
 
         
@@ -85,59 +85,61 @@
             </div>
 
             <div class="flex items-center gap-4 shrink-0 pt-1">
-                <button aria-label="Notificaciones"
-                    class="relative p-2 text-white hover:text-[#E8FF00] transition-colors">
+                <button type="button" aria-label="Notificaciones"
+                    class="relative p-2 text-white hover:text-[#E8FF00] transition-colors cursor-pointer">
                     <i data-lucide="bell" class="w-6 h-6"></i>
                     <span
                         class="w-2.5 h-2.5 bg-[#E8FF00] rounded-full absolute top-1.5 right-1.5 border-2 border-[#202538]"></span>
                 </button>
 
-                <button aria-label="Perfil"
-                    class="w-10 h-10 rounded-full bg-[#303952] border border-white/10 flex items-center justify-center hover:border-[#E8FF00] transition-colors">
+                <button type="button" aria-label="Perfil"
+                    class="w-10 h-10 rounded-full bg-[#303952] border border-white/10 flex items-center justify-center hover:border-[#E8FF00] transition-colors cursor-pointer">
                     <i data-lucide="user" class="w-5 h-5"></i>
                 </button>
             </div>
         </header>
 
         
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <button class="lulo-card lulo-card--interactive p-5 flex items-center justify-between text-left group">
+        <section aria-label="Accesos rápidos" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <button type="button" data-op-trigger="transfer-third"
+                class="lulo-card lulo-card--interactive p-5 flex items-center justify-between text-left group cursor-pointer">
                 <div class="flex items-center gap-4">
                     <div class="lulo-badge lulo-badge--yellow">
                         <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
                     </div>
                     <div>
                         <h2 class="text-[16px] font-semibold">Transferir dinero</h2>
-                        <p class="text-[14px] text-[#A0AEC0] leading-snug mt-0.5">A cuentas lulo o de otros bancos</p>
+                        <p class="text-[14px] text-[#A0AEC0] leading-snug mt-0.5">A cuentas lulo o de terceros</p>
                     </div>
                 </div>
                 <i data-lucide="chevron-right"
                     class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
             </button>
 
-            <button class="lulo-card lulo-card--interactive p-5 flex items-center justify-between text-left group">
+            <button type="button" data-op-trigger="deposit"
+                class="lulo-card lulo-card--interactive p-5 flex items-center justify-between text-left group cursor-pointer">
                 <div class="flex items-center gap-4">
                     <div class="lulo-badge lulo-badge--lavender">
                         <i data-lucide="arrow-down" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h2 class="text-[16px] font-semibold">Recibir dinero</h2>
-                        <p class="text-[14px] text-[#A0AEC0] leading-snug mt-0.5">Comparte tu código o número de cuenta
-                        </p>
+                        <h2 class="text-[16px] font-semibold">Depositar dinero</h2>
+                        <p class="text-[14px] text-[#A0AEC0] leading-snug mt-0.5">Ingresa saldo a tus cuentas</p>
                     </div>
                 </div>
                 <i data-lucide="chevron-right"
                     class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
             </button>
 
-            <button class="lulo-card lulo-card--interactive p-5 flex items-center justify-between text-left group">
+            <button type="button" data-op-trigger="withdraw"
+                class="lulo-card lulo-card--interactive p-5 flex items-center justify-between text-left group cursor-pointer">
                 <div class="flex items-center gap-4">
                     <div class="lulo-badge lulo-badge--blue">
                         <i data-lucide="qr-code" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <h2 class="text-[16px] font-semibold">Pagar con QR</h2>
-                        <p class="text-[14px] text-[#A0AEC0] leading-snug mt-0.5">En comercios aliados</p>
+                        <h2 class="text-[16px] font-semibold">Retirar dinero</h2>
+                        <p class="text-[14px] text-[#A0AEC0] leading-snug mt-0.5">Retira de tus cuentas activas</p>
                     </div>
                 </div>
                 <i data-lucide="chevron-right"
@@ -145,136 +147,280 @@
             </button>
         </section>
 
-        <!-- TRANSFERENCIA RÁPIDA + OTRAS OPERACIONES -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+       
+        <section aria-label="Formularios y comprobantes" class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
 
             
             <div class="lg:col-span-7 lulo-card p-6 flex flex-col justify-between">
-                <h2 class="text-[18px] font-semibold mb-5">Transferencia rápida</h2>
-
-                <form id="quick-transfer-form" class="space-y-4" novalidate>
-                    
-                    <div class="lulo-field px-4 py-2.5">
-                        <label for="destino" class="block text-[12px] text-[#A0AEC0] mb-0.5">Enviar a</label>
-                        <div class="relative flex items-center">
-                            <select id="destino"
-                                class="w-full bg-transparent text-[16px] font-medium appearance-none focus:outline-none cursor-pointer pr-6">
-                                <option value="lulo" class="bg-[#202538]">Cuenta lulo</option>
-                                <option value="otros" class="bg-[#202538]">Otros bancos</option>
-                            </select>
-                            <i data-lucide="chevron-down"
-                                class="w-4 h-4 text-[#A0AEC0] absolute right-0 pointer-events-none"></i>
-                        </div>
+                <div>
+                    <div class="flex flex-wrap gap-2 mb-5 border-b border-white/10 pb-3" role="tablist">
+                        <button type="button" role="tab" aria-selected="true" data-op-tab="deposit"
+                            class="op-tab px-3.5 py-2 rounded-xl text-[13px] font-semibold bg-[#E8FF00] text-[#141824] cursor-pointer transition-colors">
+                            Depositar
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-op-tab="withdraw"
+                            class="op-tab px-3.5 py-2 rounded-xl text-[13px] font-semibold text-[#A0AEC0] hover:text-white cursor-pointer transition-colors">
+                            Retirar
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-op-tab="transfer-own"
+                            class="op-tab px-3.5 py-2 rounded-xl text-[13px] font-semibold text-[#A0AEC0] hover:text-white cursor-pointer transition-colors">
+                            Cuentas propias
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-op-tab="transfer-third"
+                            class="op-tab px-3.5 py-2 rounded-xl text-[13px] font-semibold text-[#A0AEC0] hover:text-white cursor-pointer transition-colors">
+                            A terceros
+                        </button>
                     </div>
 
                     
-                    <div>
-                        <div id="field-cuenta" class="lulo-field px-4 py-2.5">
-                            <label for="cuenta" class="block text-[12px] text-[#A0AEC0] mb-0.5">Número de cuenta</label>
-                            <input id="cuenta" type="text" inputmode="numeric" placeholder="Ingresa el número"
-                                class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
-                        </div>
-                        <p id="error-cuenta" class="hidden text-[13px] text-[#EF4444] mt-1.5">Ingresa un número de
-                            cuenta válido.</p>
-                    </div>
+                    <form id="form-deposit" data-op-panel="deposit" class="space-y-4 animate__animated animate__fadeIn" novalidate>
+                        <h2 class="text-[18px] font-semibold">Depositar dinero</h2>
 
-                    
-                    <div>
-                        <div id="field-valor" class="lulo-field px-4 py-2.5">
-                            <label for="valor" class="block text-[12px] text-[#A0AEC0] mb-0.5">Valor</label>
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="deposit-account" class="block text-[12px] text-[#A0AEC0] mb-0.5">Cuenta destino</label>
+                            <div class="relative flex items-center">
+                                <select id="deposit-account"
+                                    class="account-select w-full bg-transparent text-[16px] font-medium appearance-none focus:outline-none cursor-pointer pr-6">
+                                    <option value="" class="bg-[#202538]">Selecciona una cuenta...</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-[#A0AEC0] absolute right-0 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="deposit-amount" class="block text-[12px] text-[#A0AEC0] mb-0.5">Valor</label>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-[16px] text-[#A0AEC0] font-medium">$</span>
-                                <input id="valor" type="number" min="1" placeholder="0"
+                                <input id="deposit-amount" type="number" min="1" step="any" placeholder="0"
                                     class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
                             </div>
                         </div>
-                        <p id="error-valor" class="hidden text-[13px] text-[#EF4444] mt-1.5">El valor debe ser mayor a
-                            $0.</p>
-                    </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="deposit-description" class="block text-[12px] text-[#A0AEC0] mb-0.5">Descripción (opcional)</label>
+                            <input id="deposit-description" type="text" placeholder="Ej: Depósito en efectivo"
+                                class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="lulo-btn-primary w-full text-[16px] py-3.5 cursor-pointer">
+                                Depositar
+                            </button>
+                        </div>
+                    </form>
 
                     
-                    <p id="transfer-success" class="hidden text-[14px] text-[#22C55E] font-medium">
-                        Transferencia enviada correctamente.
-                    </p>
+                    <form id="form-withdraw" data-op-panel="withdraw" class="hidden space-y-4 animate__animated animate__fadeIn" novalidate>
+                        <h2 class="text-[18px] font-semibold">Retirar dinero</h2>
 
-                    <div class="pt-2">
-                        <button type="submit" class="lulo-btn-primary w-full text-[16px] py-3.5 cursor-pointer">
-                            Transferir
-                        </button>
-                    </div>
-                </form>
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="withdraw-account" class="block text-[12px] text-[#A0AEC0] mb-0.5">Cuenta origen</label>
+                            <div class="relative flex items-center">
+                                <select id="withdraw-account"
+                                    class="account-select w-full bg-transparent text-[16px] font-medium appearance-none focus:outline-none cursor-pointer pr-6">
+                                    <option value="" class="bg-[#202538]">Selecciona una cuenta...</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-[#A0AEC0] absolute right-0 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="withdraw-amount" class="block text-[12px] text-[#A0AEC0] mb-0.5">Valor</label>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[16px] text-[#A0AEC0] font-medium">$</span>
+                                <input id="withdraw-amount" type="number" min="1" step="any" placeholder="0"
+                                    class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
+                            </div>
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="withdraw-description" class="block text-[12px] text-[#A0AEC0] mb-0.5">Descripción (opcional)</label>
+                            <input id="withdraw-description" type="text" placeholder="Ej: Retiro cajero"
+                                class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="lulo-btn-primary w-full text-[16px] py-3.5 cursor-pointer">
+                                Retirar
+                            </button>
+                        </div>
+                    </form>
+
+                    
+                    <form id="form-transfer-own" data-op-panel="transfer-own" class="hidden space-y-4 animate__animated animate__fadeIn" novalidate>
+                        <h2 class="text-[18px] font-semibold">Transferencia entre cuentas propias</h2>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="own-from-account" class="block text-[12px] text-[#A0AEC0] mb-0.5">Cuenta origen</label>
+                            <div class="relative flex items-center">
+                                <select id="own-from-account"
+                                    class="account-select w-full bg-transparent text-[16px] font-medium appearance-none focus:outline-none cursor-pointer pr-6">
+                                    <option value="" class="bg-[#202538]">Selecciona cuenta origen...</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-[#A0AEC0] absolute right-0 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="own-to-account" class="block text-[12px] text-[#A0AEC0] mb-0.5">Cuenta destino</label>
+                            <div class="relative flex items-center">
+                                <select id="own-to-account"
+                                    class="account-select w-full bg-transparent text-[16px] font-medium appearance-none focus:outline-none cursor-pointer pr-6">
+                                    <option value="" class="bg-[#202538]">Selecciona cuenta destino...</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-[#A0AEC0] absolute right-0 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="own-amount" class="block text-[12px] text-[#A0AEC0] mb-0.5">Valor</label>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[16px] text-[#A0AEC0] font-medium">$</span>
+                                <input id="own-amount" type="number" min="1" step="any" placeholder="0"
+                                    class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
+                            </div>
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="own-description" class="block text-[12px] text-[#A0AEC0] mb-0.5">Descripción (opcional)</label>
+                            <input id="own-description" type="text" placeholder="Ej: Paso a ahorros"
+                                class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="lulo-btn-primary w-full text-[16px] py-3.5 cursor-pointer">
+                                Transferir
+                            </button>
+                        </div>
+                    </form>
+
+                    
+                    <form id="form-transfer-third" data-op-panel="transfer-third" class="hidden space-y-4 animate__animated animate__fadeIn" novalidate>
+                        <h2 class="text-[18px] font-semibold">Transferencia rápida a terceros</h2>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="third-from-account" class="block text-[12px] text-[#A0AEC0] mb-0.5">Cuenta origen</label>
+                            <div class="relative flex items-center">
+                                <select id="third-from-account"
+                                    class="account-select w-full bg-transparent text-[16px] font-medium appearance-none focus:outline-none cursor-pointer pr-6">
+                                    <option value="" class="bg-[#202538]">Selecciona cuenta origen...</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-[#A0AEC0] absolute right-0 pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="third-target-number" class="block text-[12px] text-[#A0AEC0] mb-0.5">Número de cuenta</label>
+                            <input id="third-target-number" type="text" inputmode="numeric" placeholder="Ingresa el número"
+                                class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="third-amount" class="block text-[12px] text-[#A0AEC0] mb-0.5">Valor</label>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[16px] text-[#A0AEC0] font-medium">$</span>
+                                <input id="third-amount" type="number" min="1" step="any" placeholder="0"
+                                    class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
+                            </div>
+                        </div>
+
+                        <div class="lulo-field px-4 py-2.5">
+                            <label for="third-description" class="block text-[12px] text-[#A0AEC0] mb-0.5">Descripción (opcional)</label>
+                            <input id="third-description" type="text" placeholder="Ej: Pago almuerzo"
+                                class="w-full bg-transparent text-[16px] placeholder-[#A0AEC0]/70 focus:outline-none" />
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="lulo-btn-primary w-full text-[16px] py-3.5 cursor-pointer">
+                                Transferir
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
 
             
-            <div class="lg:col-span-5 lulo-card p-6">
-                <h2 class="text-[18px] font-semibold mb-5">Otras operaciones</h2>
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                <div class="lulo-card p-6">
+                    <h2 class="text-[18px] font-semibold mb-5">Otras operaciones</h2>
 
-                <div class="space-y-4">
-                    <button class="w-full flex items-center justify-between text-left group py-1">
-                        <div class="flex items-center gap-3.5">
-                            <div class="lulo-badge lulo-badge--peach">
-                                <i data-lucide="phone-call" class="w-5 h-5"></i>
+                    <div class="space-y-4">
+                        <button type="button" data-op-trigger="transfer-own"
+                            class="w-full flex items-center justify-between text-left group py-1 cursor-pointer">
+                            <div class="flex items-center gap-3.5">
+                                <div class="lulo-badge lulo-badge--peach">
+                                    <i data-lucide="phone-call" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-[16px] font-semibold group-hover:text-[#E8FF00] transition-colors">
+                                        Entre mis cuentas</h3>
+                                    <p class="text-[14px] text-[#A0AEC0]">Mueve saldo entre tus cuentas</p>
+                                </div>
                             </div>
-                            <div>
-                                <h3 class="text-[16px] font-semibold group-hover:text-[#E8FF00] transition-colors">
-                                    Recargas</h3>
-                                <p class="text-[14px] text-[#A0AEC0]">Recarga tu celular</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-right"
-                            class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
-                    </button>
+                            <i data-lucide="chevron-right"
+                                class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
+                        </button>
 
-                    <button class="w-full flex items-center justify-between text-left group py-1">
-                        <div class="flex items-center gap-3.5">
-                            <div class="lulo-badge lulo-badge--yellow">
-                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                        <button type="button"
+                            class="w-full flex items-center justify-between text-left group py-1 cursor-pointer">
+                            <div class="flex items-center gap-3.5">
+                                <div class="lulo-badge lulo-badge--yellow">
+                                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-[16px] font-semibold group-hover:text-[#E8FF00] transition-colors">Pago
+                                        de servicios</h3>
+                                    <p class="text-[14px] text-[#A0AEC0]">Paga tus servicios públicos</p>
+                                </div>
                             </div>
-                            <div>
-                                <h3 class="text-[16px] font-semibold group-hover:text-[#E8FF00] transition-colors">Pago
-                                    de servicios</h3>
-                                <p class="text-[14px] text-[#A0AEC0]">Paga tus servicios públicos</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-right"
-                            class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
-                    </button>
+                            <i data-lucide="chevron-right"
+                                class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
+                        </button>
 
-                    <button class="w-full flex items-center justify-between text-left group py-1">
-                        <div class="flex items-center gap-3.5">
-                            <div class="lulo-badge lulo-badge--blue">
-                                <i data-lucide="credit-card" class="w-5 h-5"></i>
+                        <button type="button"
+                            class="w-full flex items-center justify-between text-left group py-1 cursor-pointer">
+                            <div class="flex items-center gap-3.5">
+                                <div class="lulo-badge lulo-badge--blue">
+                                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-[16px] font-semibold group-hover:text-[#E8FF00] transition-colors">Pago
+                                        de tarjetas</h3>
+                                    <p class="text-[14px] text-[#A0AEC0]">Paga tarjetas de crédito</p>
+                                </div>
                             </div>
-                            <div>
-                                <h3 class="text-[16px] font-semibold group-hover:text-[#E8FF00] transition-colors">Pago
-                                    de tarjetas</h3>
-                                <p class="text-[14px] text-[#A0AEC0]">Paga tarjetas de crédito</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-right"
-                            class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
-                    </button>
+                            <i data-lucide="chevron-right"
+                                class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
+                        </button>
 
-                    <button class="w-full flex items-center justify-between text-left group py-1">
-                        <div class="flex items-center gap-3.5">
-                            <div class="lulo-badge lulo-badge--lavender">
-                                <i data-lucide="settings" class="w-5 h-5"></i>
+                        <button type="button"
+                            class="w-full flex items-center justify-between text-left group py-1 cursor-pointer">
+                            <div class="flex items-center gap-3.5">
+                                <div class="lulo-badge lulo-badge--lavender">
+                                    <i data-lucide="settings" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-[16px] font-semibold group-hover:text-[#E8FF00] transition-colors">
+                                        Programar transferencia</h3>
+                                    <p class="text-[14px] text-[#A0AEC0]">Define una fecha y no lo olvides</p>
+                                </div>
                             </div>
-                            <div>
-                                <h3 class="text-[16px] font-semibold group-hover:text-[#E8FF00] transition-colors">
-                                    Programar transferencia</h3>
-                                <p class="text-[14px] text-[#A0AEC0]">Define una fecha y no lo olvides</p>
-                            </div>
-                        </div>
-                        <i data-lucide="chevron-right"
-                            class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
-                    </button>
+                            <i data-lucide="chevron-right"
+                                class="w-5 h-5 text-[#A0AEC0] group-hover:text-white transition-colors shrink-0"></i>
+                        </button>
+                    </div>
+                </div>
+
+                
+                <div id="receipt-wrapper" class="hidden lulo-card p-6">
+                    <h2 class="text-[18px] font-semibold mb-4">Último comprobante</h2>
+                    <div id="receipt-container"></div>
                 </div>
             </div>
         </section>
 
-        
-        <section class="lulo-card p-6">
+       
+        <section aria-label="Operaciones recientes" class="lulo-card p-6">
             <div class="flex items-center justify-between mb-5">
                 <h2 class="text-[18px] font-semibold">Operaciones recientes</h2>
                 <a href="#" class="text-[14px] font-semibold text-[#E8FF00] hover:underline">
@@ -282,45 +428,18 @@
                 </a>
             </div>
 
-            <div class="divide-y divide-white/5">
-                <div class="flex items-center justify-between py-3 first:pt-0 last:pb-0">
-                    <div class="flex items-center gap-4">
-                        <div class="lulo-badge lulo-badge--yellow">
-                            <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <p class="text-[16px] font-semibold">Transferencia enviada</p>
-                            <p class="text-[14px] text-[#A0AEC0]">A Juan Pérez</p>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[16px] font-semibold">- $150.000</p>
-                        <p class="text-[14px] text-[#A0AEC0]">Hoy, 10:24 a. m.</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between py-3 first:pt-0 last:pb-0">
-                    <div class="flex items-center gap-4">
-                        <div class="lulo-badge lulo-badge--lavender">
-                            <i data-lucide="arrow-down" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <p class="text-[16px] font-semibold">Transferencia recibida</p>
-                            <p class="text-[14px] text-[#A0AEC0]">De Sofía Ramírez</p>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[16px] font-semibold text-[#E8FF00]">+ $200.000</p>
-                        <p class="text-[14px] text-[#A0AEC0]">Ayer, 6:15 p. m.</p>
-                    </div>
-                </div>
+            <div id="recent-operations-list" class="divide-y divide-white/5">
+                <p class="text-[14px] text-[#A0AEC0] py-2">Los movimientos realizados aparecerán aquí.</p>
             </div>
         </section>
 
     </main>
 
-    <script src="../js/operation_ui.js"></script>
-    <script src="../js/operations.js"></script>
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
 </body>
 
 </html>

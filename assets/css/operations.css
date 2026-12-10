@@ -1,8 +1,4 @@
-/* ==========================================================================
-   TOKENS DE IDENTIDAD VISUAL - LULO BANK (DESIGN.md)
-   ========================================================================== */
 :root {
-  /* Paleta base */
   --color-lime: #E8FF00;
   --color-dark: #202538;
   --color-sidebar: #181C2C;
@@ -11,37 +7,27 @@
   --color-light: #F4F5F7;
   --color-muted: #A0AEC0;
 
-  /* Pasteles de productos */
   --color-lavender: #EBD9FF;
   --color-pastel-blue: #D9F1FC;
   --color-peach: #FFE3D8;
   --color-pastel-yellow: #FFF4B5;
 
-  /* Estados */
   --color-success: #22C55E;
   --color-error: #EF4444;
 
-  /* Tipografía y radios */
   --font-main: 'Plus Jakarta Sans', Arial, sans-serif;
   --radius-card: 16px;
   --radius-input: 8px;
   --border-subtle: rgba(255, 255, 255, 0.08);
 }
 
-/* ==========================================================================
-   ESTILOS BASE
-   ========================================================================== */
 body {
   font-family: var(--font-main);
   background-color: var(--color-dark);
   color: var(--color-white);
+  overflow-x: hidden;
 }
 
-/* ==========================================================================
-   COMPONENTES REUTILIZABLES (BANK-42)
-   ========================================================================== */
-
-/* Sidebar */
 .lulo-sidebar {
   background-color: var(--color-sidebar);
   border-color: var(--border-subtle);
@@ -49,60 +35,66 @@ body {
 
 .lulo-nav-item {
   color: var(--color-muted);
-  border-radius: 9999px;
+  border-radius: 12px;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .lulo-nav-item:hover {
   color: var(--color-white);
-  background-color: rgba(48, 57, 82, 0.45);
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
 .lulo-nav-item--active {
-  background-color: var(--color-lime);
-  color: var(--color-dark);
+  color: var(--color-lime);
+  background-color: rgba(232, 255, 0, 0.08);
   font-weight: 600;
 }
 
-.lulo-nav-item--active:hover {
-  background-color: var(--color-lime);
-  color: var(--color-dark);
-}
-
-/* Tarjetas */
 .lulo-card {
-  background-color: rgba(48, 57, 82, 0.78);
+  background-color: var(--color-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.lulo-card--interactive {
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .lulo-card--interactive:hover {
-  background-color: var(--color-card);
-  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+  border-color: rgba(232, 255, 0, 0.45);
 }
 
-/* Insignias de iconos (Pasteles) */
 .lulo-badge {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
-  color: var(--color-dark);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: #141824;
   flex-shrink: 0;
 }
 
-.lulo-badge--yellow { background-color: var(--color-pastel-yellow); }
-.lulo-badge--lavender { background-color: var(--color-lavender); }
-.lulo-badge--blue { background-color: var(--color-pastel-blue); }
-.lulo-badge--peach { background-color: var(--color-peach); }
+.lulo-badge--yellow {
+  background-color: var(--color-pastel-yellow);
+}
 
-/* Inputs y Formularios */
+.lulo-badge--lavender {
+  background-color: var(--color-lavender);
+}
+
+.lulo-badge--blue {
+  background-color: var(--color-pastel-blue);
+}
+
+.lulo-badge--peach {
+  background-color: var(--color-peach);
+}
+
 .lulo-field {
-  background-color: rgba(32, 37, 56, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background-color: var(--color-dark);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-input);
   transition: border-color 0.2s ease;
 }
@@ -111,47 +103,23 @@ body {
   border-color: var(--color-lime);
 }
 
-/* Estados de validación (DESIGN.md) */
-.lulo-field--error {
-  border-color: var(--color-error);
-}
-
-.lulo-field--success {
-  border-color: var(--color-success);
-}
-
-
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* Botones */
 .lulo-btn-primary {
   background-color: var(--color-lime);
-  color: var(--color-dark);
-  font-weight: 600;
-  border-radius: 9999px;
-  transition: filter 0.15s ease, transform 0.1s ease;
+  color: #141824;
+  font-weight: 700;
+  border-radius: 12px;
+  transition: filter 0.2s ease, transform 0.15s ease;
 }
 
 .lulo-btn-primary:hover {
-  filter: brightness(0.94);
+  filter: brightness(0.95);
 }
 
 .lulo-btn-primary:active {
   transform: scale(0.99);
 }
 
-.lulo-btn-secondary {
-  background-color: var(--color-card);
-  color: var(--color-white);
-  font-weight: 600;
-  border-radius: 9999px;
-  transition: background-color 0.15s ease;
-}
-
-.lulo-btn-secondary:hover {
-  background-color: #3b4664;
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
 }
