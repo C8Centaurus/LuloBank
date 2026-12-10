@@ -1,0 +1,82 @@
+/* Vistas de login y registro */
+:root {
+  color-scheme: dark;
+
+  /* Paleta */
+  --verde-lima: #E8FF00;       
+  --azul-oscuro: #202538;      
+  --azul-secundario: #303952;  
+  --blanco: #FFFFFF;           
+  --gris-claro: #F4F5F7;      
+  --gris-azulado: #A0AEC0;     
+  --lavanda: #EBD9FF;          
+  --azul-pastel: #D9F1FC;      
+  --durazno: #FFE3D8;          
+  --amarillo-pastel: #FFF4B5;  
+  --exito: #22C55E;           
+  --error: #EF4444;           
+}
+
+.fondo {
+  font-family: "Plus Jakarta Sans", Arial, sans-serif;
+  background: var(--azul-oscuro);
+  color: var(--blanco);
+}
+
+.aviso {
+  background: var(--amarillo-pastel);
+  color: var(--azul-oscuro);
+}
+
+.panel-marca { background: var(--azul-secundario); }
+
+.texto-acento { color: var(--verde-lima); }
+.texto-secundario { color: var(--gris-azulado); }
+.texto-error { color: var(--error); }
+
+.campo {
+  width: 100%;
+  margin-top: 8px;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 16px;
+  background: var(--azul-secundario);
+  color: var(--blanco);
+}
+
+.campo::placeholder { color: var(--gris-azulado); }
+
+.campo:focus {
+  outline: 2px solid var(--verde-lima);
+  outline-offset: 2px;
+}
+
+.campo:user-valid { border-color: var(--exito); }
+.campo:user-invalid { border-color: var(--error); }
+
+input[type="checkbox"] { accent-color: var(--verde-lima); }
+
+.boton {
+  width: 100%;
+  padding: 12px;
+  border-radius: 0.75rem;
+  background: var(--verde-lima);
+  color: var(--azul-oscuro);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton:hover { filter: brightness(0.92); }
+
+.boton:focus-visible {
+  outline: 2px solid var(--blanco);
+  outline-offset: 2px;
+}
+
+.enlace {
+  color: var(--verde-lima);
+  font-weight: 600;
+}
+
+.enlace:hover { text-decoration: underline; }

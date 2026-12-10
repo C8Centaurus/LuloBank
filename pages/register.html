@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear cuenta | LuloBank</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="../assets/css/auth.css">
+</head>
+<body class="min-h-screen fondo">
+
+  <div class="grid min-h-[calc(100vh-2.25rem)] lg:grid-cols-2">
+    <aside class="panel-marca hidden flex-col justify-center p-16 text-white lg:flex">
+      <p class="text-2xl font-bold">Lulo<span class="texto-acento">Bank</span></p>
+      <h2 class="mt-8 text-2xl font-semibold">Abre tu cuenta.</h2>
+      <p class="mt-4 max-w-md text-sm texto-secundario">Completa el formulario para empezar.</p>
+    </aside>
+
+    <main class="flex items-center justify-center px-6 py-10">
+      <div class="w-full max-w-lg">
+        <h1 class="text-[32px] font-bold">Crear cuenta</h1>
+        <form id="register-form" class="mt-8 grid gap-5 sm:grid-cols-2" onsubmit="event.preventDefault()">
+          <label class="block text-sm sm:col-span-2">
+            Nombre completo
+            <input class="campo" type="text" id="fullName" name="fullName" autocomplete="name" required>
+          </label>
+
+          <label class="block text-sm">
+            Tipo de documento
+            <select class="campo" id="documentType" name="documentType" required>
+              <option value="">Selecciona</option>
+              <option value="CC">Cédula de ciudadanía</option>
+              <option value="CE">Cédula de extranjería</option>
+            </select>
+          </label>
+
+          <label class="block text-sm">
+            Número de documento
+            <input class="campo" type="text" id="documentNumber" name="documentNumber" inputmode="numeric" pattern="[0-9]{6,10}" title="Entre 6 y 10 números" required>
+          </label>
+
+          <label class="block text-sm">
+            Correo electrónico
+            <input class="campo" type="email" id="email" name="email" autocomplete="email" required>
+          </label>
+
+          <label class="block text-sm">
+            Celular
+            <input class="campo" type="tel" id="phone" name="phone" autocomplete="tel" pattern="3[0-9]{9}" title="10 números, empezando por 3" required>
+          </label>
+
+          <label class="block text-sm">
+            Contraseña
+            <input class="campo" type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+          </label>
+
+          <label class="block text-sm">
+            Confirmar contraseña
+            <input class="campo" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="8" required>
+          </label>
+
+          <label class="flex items-center gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" id="terms" name="terms" required>
+            Acepto los términos y condiciones.
+          </label>
+
+          <p id="register-message" class="text-sm texto-error sm:col-span-2" role="alert"></p>
+
+          <button class="boton sm:col-span-2" type="submit">Crear cuenta</button>
+        </form>
+
+        <p class="mt-6 text-center text-sm texto-secundario">
+          ¿Ya tienes cuenta? <a class="enlace" href="../index.html">Inicia sesión</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/auth.js" defer></script>
+</body>
+</html>
