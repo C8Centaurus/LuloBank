@@ -1,13 +1,32 @@
 import { API_URL } from "./config.js";
 
 async function request(path, options = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
+  let res;
+  try {
+    // Si el servidor está apagado, fetch lanza un error y mostramos un mensaje claro
+    res = await fetch(`${API_URL}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+  } catch {
+    throw new Error("No pudimos conectar con el servidor");
+  }
   if (!res.ok) throw new Error("Error al comunicarse con el servidor");
   return res.json();
 }
+
+export async function getUserByEmail(email) {
+  const list = await request(`/users?email=${encodeURIComponent(email)}`);
+  return list[0] || null;
+}
+
+export async function getUserByDocument(document) {
+  const list = await request(`/users?document=${encodeURIComponent(document)}`);
+  return list[0] || null;
+}
+
+export const createUser = (user) =>
+  request("/users", { method: "POST", body: JSON.stringify(user) });
 
 export const getAccountsByUser = (userId) => request(`/accounts?userId=${userId}`);
 export const getAccountById = (id) => request(`/accounts/${id}`);
