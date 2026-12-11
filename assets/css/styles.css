@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+body {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background-color: var(--color-lulo-dark);
+    color: var(--color-lulo-white);
+    margin: 0;
+    min-height: 100vh;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+}
+
+.btn-primary {
+    background-color: var(--color-lulo-green);
+    color: var(--color-lulo-dark);
+    padding: 12px 24px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #AED600;
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--color-lulo-green);
+    border: 1px solid var(--color-lulo-green);
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-lulo-green);
+    color: var(--color-lulo-dark);
+}
+
+.lulo-card {
+    background-color: var(--color-lulo-card);
+    border-radius: 20px;
+    padding: 24px;
+}
+
+.balance-card {
+    background-color: var(--color-lulo-card);
+    border-radius: 20px;
+    padding: 24px;
+}
+
+.balance-label {
+    color: var(--color-lulo-gray);
+    font-size: 14px;
+}
+
+.balance-amount {
+    color: var(--color-lulo-white);
+    font-size: 32px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.lulo-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.lulo-input {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-lulo-card);
+    color: var(--color-lulo-white);
+    border: 1px solid #555555;
+    border-radius: 10px;
+    padding: 12px;
+    outline: none;
+}
+
+.lulo-input:focus {
+    border-color: var(--color-lulo-green);
+    box-shadow: 0 0 0 2px #C4F00033;
+}
+
+.lulo-input::placeholder {
+    color: var(--color-lulo-gray);
+}
+
+.action-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background-color: transparent;
+    border: none;
+    color: var(--color-lulo-white);
+    font-size: 13px;
+}
+
+.action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    border-radius: 16px;
+    color: var(--color-lulo-dark);
+    transition: 0.2s;
+}
+
+.action-button:hover .action-icon {
+    transform: translateY(-3px);
+}
+
+.status-success,
+.status-pending,
+.status-error {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-success {
+    background-color: #C8F2DC;
+    color: #166534;
+}
+
+.status-pending {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.status-error {
+    background-color: #FECACA;
+    color: #991B1B;
+}
