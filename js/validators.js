@@ -100,3 +100,11 @@ export function validarEdad(fechaNacimiento) {
   }
   return { ok: true, mensaje: "" };
 }
+
+// Revisa el formulario de inicio de sesión
+export function validarLogin(correo, contrasena) {
+  if (correo === "" || contrasena === "") {
+    return { ok: false, mensaje: "Escribe tu correo y tu contraseña." };
+  }
+  return { ok: true, mensaje: "" };
+}
