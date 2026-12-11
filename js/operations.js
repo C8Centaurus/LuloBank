@@ -1,0 +1,255 @@
+import {
+  getAccountsByUser,
+  getAccountById,
+  updateAccount,
+  createTransaction,
+} from "./api.js";
+
+// --- 1. SESIÓN (Temporal mientras yesi termina auth.js) ---
+function getActiveUser() {
+  const stored =
+    localStorage.getItem("user") || sessionStorage.getItem("user");
+  if (stored) {
+    return JSON.parse(stored);
+  }
+  // Usuario de prueba del db.json (Laura Gómez, id: 1) mientras espero el auth.js
+  return { id: 1, name: "Laura Gómez" };
+}
+
+// --- 2. UTILIDADES DE FORMATO Y ALERTAS ---
+function formatCOP(value) {
+  return new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    maximumFractionDigits: 0,
+  }).format(Number(value));
+}
+
+function showError(message) {
+  Swal.fire({
+    icon: "error",
+    title: "Operación no permitida",
+    text: message,
+    confirmButtonColor: "#E8FF00",
+    background: "#202538",
+    color: "#FFFFFF",
+  });
+}
+
+async function confirmDeposit(account, amount, description) {
+  const result = await Swal.fire({
+    title: "Confirmar depósito",
+    html: `
+      <p class="text-[#A0AEC0] text-sm">Cuenta destino: <strong class="text-white">${account.number}</strong></p>
+      <p class="text-[#A0AEC0] text-sm mt-1">Concepto: <span class="text-white">${description}</span></p>
+      <p class="text-[#E8FF00] text-2xl font-bold mt-3">${formatCOP(amount)}</p>
+    `,
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Confirmar",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#E8FF00",
+    cancelButtonColor: "#303952",
+    background: "#202538",
+    color: "#FFFFFF",
+  });
+  return result.isConfirmed;
+}
+
+// --- 3. CARGAR CUENTAS DEL USUARIO EN LOS SELECTS ---
+async function loadUserAccounts() {
+  const user = getActiveUser();
+  const accounts = await getAccountsByUser(user.id);
+
+  const selects = document.querySelectorAll(".account-select");
+  selects.forEach((select) => {
+    select.innerHTML = `<option value="" class="bg-[#202538]">Selecciona una cuenta...</option>`;
+    accounts.forEach((acc) => {
+      const labelType = acc.type === "savings" ? "Ahorros" : "Corriente";
+      const statusTag = acc.status !== "active" ? " [BLOQUEADA]" : "";
+      const option = document.createElement("option");
+      option.value = acc.id;
+      option.className = "bg-[#202538]";
+      option.textContent = `${labelType} • ${acc.number} (${formatCOP(acc.balance)})${statusTag}`;
+      select.appendChild(option);
+    });
+  });
+}
+
+// --- 4. PINTAR COMPROBANTE Y MOVIMIENTO RECIENTE EN PANTALLA ---
+function renderDepositResult({ account, amount, description, balanceAfter, date }) {
+  const receiptWrapper = document.getElementById("receipt-wrapper");
+  const receiptContainer = document.getElementById("receipt-container");
+
+  if (receiptWrapper && receiptContainer) {
+    receiptWrapper.classList.remove("hidden");
+    receiptContainer.innerHTML = `
+      <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
+        <div class="flex justify-between">
+          <span class="text-[#A0AEC0]">Tipo:</span>
+          <span class="font-semibold text-[#E8FF00]">Depósito</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#A0AEC0]">Cuenta destino:</span>
+          <span class="font-medium">${account.number}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#A0AEC0]">Monto:</span>
+          <span class="font-bold text-white">${formatCOP(amount)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#A0AEC0]">Nuevo saldo:</span>
+          <span class="font-semibold text-[#22C55E]">${formatCOP(balanceAfter)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#A0AEC0]">Fecha:</span>
+          <span>${new Date(date).toLocaleString("es-CO")}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  const recentList = document.getElementById("recent-operations-list");
+  if (recentList) {
+    if (recentList.querySelector("p")) {
+      recentList.innerHTML = "";
+    }
+    const item = document.createElement("div");
+    item.className =
+      "flex items-center justify-between py-3 first:pt-0 last:pb-0 animate__animated animate__fadeInDown";
+    item.innerHTML = `
+      <div class="flex items-center gap-4">
+        <div class="lulo-badge lulo-badge--lavender">
+          <i data-lucide="arrow-down" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-[16px] font-semibold">Depósito</p>
+          <p class="text-[14px] text-[#A0AEC0]">${description} • Cuenta ${account.number}</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-[16px] font-semibold text-[#E8FF00]">+ ${formatCOP(amount)}</p>
+        <p class="text-[14px] text-[#A0AEC0]">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
+      </div>
+    `;
+    recentList.prepend(item);
+  }
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+}
+
+// --- 5. MANEJADOR DEL FORMULARIO DE DEPÓSITO (BANK-25) ---
+const depositForm = document.getElementById("form-deposit");
+
+depositForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const accountId = document.getElementById("deposit-account").value;
+  const rawAmount = document.getElementById("deposit-amount").value.trim();
+  const rawDescription = document.getElementById("deposit-description").value.trim();
+
+  // Validaciones de rúbrica
+  if (!accountId) {
+    showError("Debes seleccionar una cuenta destino.");
+    return;
+  }
+
+  const amount = Number(rawAmount);
+  if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
+    showError("Ingresa un monto válido mayor a $0.");
+    return;
+  }
+
+  const description = rawDescription || "Depósito a cuenta";
+
+  try {
+    // Consultar el estado actual de la cuenta en el servidor
+    const account = await getAccountById(accountId);
+
+    if (account.status !== "active") {
+      showError("Esta cuenta se encuentra bloqueada y no permite depósitos.");
+      return;
+    }
+
+    // Confirmación con SweetAlert2 antes de ejecutar
+    const confirmed = await confirmDeposit(account, amount, description);
+    if (!confirmed) return;
+
+    const newBalance = Number(account.balance) + amount;
+    const now = new Date().toISOString();
+
+    // 1. Actualizar saldo en JSON Server
+    await updateAccount(account.id, { balance: newBalance });
+
+    // 2. Registrar movimiento en transactions
+    await createTransaction({
+      accountId: account.id,
+      type: "deposit",
+      amount,
+      description,
+      targetAccount: null,
+      balanceAfter: newBalance,
+      date: now,
+    });
+
+    // 3. Actualizar interfaz sin recargar
+    await loadUserAccounts();
+    renderDepositResult({
+      account,
+      amount,
+      description,
+      balanceAfter: newBalance,
+      date: now,
+    });
+    depositForm.reset();
+  } catch (error) {
+    showError(error.message || "Ocurrió un error al procesar el depósito.");
+  }
+});
+
+// --- 6. NAVEGACIÓN DE PESTAÑAS Y MENÚ MÓVIL ---
+function setupNavigation() {
+  const tabButtons = document.querySelectorAll("[data-op-tab]");
+  const triggerButtons = document.querySelectorAll("[data-op-trigger]");
+  const opPanels = document.querySelectorAll("[data-op-panel]");
+
+  function switchTab(targetTab) {
+    tabButtons.forEach((btn) => {
+      const isActive = btn.dataset.opTab === targetTab;
+      btn.classList.toggle("bg-[#E8FF00]", isActive);
+      btn.classList.toggle("text-[#141824]", isActive);
+      btn.classList.toggle("text-[#A0AEC0]", !isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+    opPanels.forEach((panel) => {
+      panel.classList.toggle("hidden", panel.dataset.opPanel !== targetTab);
+    });
+  }
+
+  tabButtons.forEach((btn) =>
+    btn.addEventListener("click", () => switchTab(btn.dataset.opTab))
+  );
+  triggerButtons.forEach((btn) =>
+    btn.addEventListener("click", () => switchTab(btn.dataset.opTrigger))
+  );
+
+  const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+  const sidebarNav = document.getElementById("sidebar-nav");
+  mobileMenuBtn?.addEventListener("click", () => {
+    sidebarNav?.classList.toggle("hidden");
+    sidebarNav?.classList.toggle("flex");
+  });
+}
+
+// --- INICIALIZACIÓN ---
+document.addEventListener("DOMContentLoaded", async () => {
+  if (window.lucide) window.lucide.createIcons();
+  setupNavigation();
+  try {
+    await loadUserAccounts();
+  } catch (error) {
+    showError("No se pudieron cargar tus cuentas. Verifica que JSON Server esté encendido.");
+  }
+});
