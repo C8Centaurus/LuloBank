@@ -40,3 +40,5 @@ export const updateAccount = (id, data) =>
   request(`/accounts/${id}`, { method: "PATCH", body: JSON.stringify(data) });
 export const getTransactionsByAccount = (accountId) =>
   request(`/transactions?accountId=${accountId}&_sort=date&_order=desc`);
+export const createTransaction = (transaction) =>
+  request("/transactions", { method: "POST", body: JSON.stringify(transaction) });
