@@ -1,32 +1,37 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iniciar sesión | PrototipoBank</title>
+  <title>Iniciar sesión | LuloBank</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="assets/css/auth.css">
 </head>
+
 <body class="min-h-screen fondo">
   <div class="grid min-h-[calc(100vh-2.25rem)] lg:grid-cols-2">
     <aside class="panel-marca hidden flex-col justify-center p-16 text-white lg:flex">
-      <p class="text-2xl font-bold">Lulo<span class="texto-acento">Bank</span></p>
+      <img class="h-22 w-auto self-start" src="./assets/images/logo-verde.png" alt="LuloBank">
       <h2 class="mt-8 text-2xl font-semibold">Tu plata, clara y a la mano.</h2>
-      <p class="mt-4 max-w-md text-sm texto-secundario">Consulta tus cuentas y haz tus operaciones desde un solo lugar.</p>
+      <p class="mt-4 max-w-md text-sm texto-secundario">Consulta tus cuentas y haz tus operaciones desde un solo lugar.
+      </p>
     </aside>
 
     <main class="flex items-center justify-center px-6 py-10">
       <div class="w-full max-w-sm">
-        <h1 class="text-[32px] font-bold">Iniciar sesión</h1>
-        <p class="mt-2 text-sm texto-secundario">Ingresa con tu correo y contraseña.</p>
+        <img class="mx-auto h-22 w-auto" src="./assets/images/logo-verde.png" alt="LuloBank">
+        <h1 class="mt-6 text-center text-2xl font-semibold">Bienvenido</h1>
 
         <form id="login-form" class="mt-8 space-y-5" onsubmit="event.preventDefault()">
           <label class="block text-sm">
             Correo electrónico
-            <input class="campo" type="email" id="email" name="email" autocomplete="email" placeholder="nombre@correo.com" required>
+            <input class="campo" type="email" id="email" name="email" autocomplete="email"
+              placeholder="nombre@correo.com" required>
           </label>
 
           <label class="block text-sm">
@@ -48,4 +53,5 @@
 
   <script src="js/auth.js" defer></script>
 </body>
+
 </html>
