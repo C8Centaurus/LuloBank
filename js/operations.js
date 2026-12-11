@@ -52,6 +52,10 @@ async function confirmDeposit(account, amount, description) {
     cancelButtonColor: "#303952",
     background: "#202538",
     color: "#FFFFFF",
+    customClass: {
+      confirmButton: "!text-[#141824] font-semibold",
+      cancelButton: "!text-[#E2E8F0]",
+    },
   });
   return result.isConfirmed;
 }
@@ -251,5 +255,160 @@ document.addEventListener("DOMContentLoaded", async () => {
     await loadUserAccounts();
   } catch (error) {
     showError("No se pudieron cargar tus cuentas. Verifica que JSON Server esté encendido.");
+  }
+});
+// --- Implementacion de Retiros ---
+async function confirmWithdrawal(account, amount, description) {
+  const result = await Swal.fire({
+    title: "Confirmar retiro",
+    html: `
+      <p style="color: #E2E8F0;" class="text-sm">Cuenta origen: <strong style="color: #FFFFFF;">${account.number}</strong></p>
+      <p style="color: #E2E8F0;" class="text-sm mt-1">Concepto: <span style="color: #FFFFFF;">${description}</span></p>
+      <p style="color: #E8FF00;" class="text-2xl font-bold mt-3">${formatCOP(amount)}</p>
+    `,
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Confirmar",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#E8FF00",
+    cancelButtonColor: "#303952",
+    background: "#202538",
+    color: "#FFFFFF",
+    customClass: {
+      confirmButton: "!text-[#141824] font-semibold",
+      cancelButton: "!text-[#E2E8F0]",
+    },
+  });
+  return result.isConfirmed;
+}
+
+function renderWithdrawalResult({ account, amount, description, balanceAfter, date }) {
+  const receiptWrapper = document.getElementById("receipt-wrapper");
+  const receiptContainer = document.getElementById("receipt-container");
+
+  if (receiptWrapper && receiptContainer) {
+    receiptWrapper.classList.remove("hidden");
+    receiptContainer.innerHTML = `
+      <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Tipo:</span>
+          <span class="font-semibold text-[#E8FF00]">Retiro</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Cuenta origen:</span>
+          <span class="font-medium">${account.number}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Monto:</span>
+          <span class="font-bold text-white">${formatCOP(amount)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Nuevo saldo:</span>
+          <span class="font-semibold text-[#E8FF00]">${formatCOP(balanceAfter)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Fecha:</span>
+          <span>${new Date(date).toLocaleString("es-CO")}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  const recentList = document.getElementById("recent-operations-list");
+  if (recentList) {
+    if (recentList.querySelector("p")) {
+      recentList.innerHTML = "";
+    }
+    const item = document.createElement("div");
+    item.className =
+      "flex items-center justify-between py-3 first:pt-0 last:pb-0 animate__animated animate__fadeInDown";
+    item.innerHTML = `
+      <div class="flex items-center gap-4">
+        <div class="lulo-badge lulo-badge--lavender">
+          <i data-lucide="arrow-up" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-[16px] font-semibold">Retiro</p>
+          <p class="text-[14px]" style="color: #CBD5E1;">${description} • Cuenta ${account.number}</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-[16px] font-semibold text-white">- ${formatCOP(amount)}</p>
+        <p class="text-[14px]" style="color: #CBD5E1;">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
+      </div>
+    `;
+    recentList.prepend(item);
+  }
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+}
+
+const withdrawForm = document.getElementById("form-withdraw");
+
+withdrawForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const accountId = document.getElementById("withdraw-account").value;
+  const rawAmount = document.getElementById("withdraw-amount").value.trim();
+  const rawDescription = document.getElementById("withdraw-description").value.trim();
+
+  if (!accountId) {
+    showError("Debes seleccionar una cuenta origen.");
+    return;
+  }
+
+  const amount = Number(rawAmount);
+  if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
+    showError("Ingresa un monto válido mayor a $0.");
+    return;
+  }
+
+  const description = rawDescription || "Retiro de cuenta";
+
+  try {
+    const account = await getAccountById(accountId);
+
+    if (account.status !== "active") {
+      showError("Esta cuenta se encuentra bloqueada y no permite retiros.");
+      return;
+    }
+
+    const currentBalance = Number(account.balance);
+    if (amount > currentBalance) {
+      showError(`Saldo insuficiente. Tu saldo disponible es ${formatCOP(currentBalance)}.`);
+      return;
+    }
+
+    const confirmed = await confirmWithdrawal(account, amount, description);
+    if (!confirmed) return;
+
+    const newBalance = currentBalance - amount;
+    const now = new Date().toISOString();
+
+    await updateAccount(account.id, { balance: newBalance });
+
+    await createTransaction({
+      accountId: account.id,
+      type: "withdrawal",
+      amount,
+      description,
+      targetAccount: null,
+      balanceAfter: newBalance,
+      date: now,
+    });
+
+    await loadUserAccounts();
+    renderWithdrawalResult({
+      account,
+      amount,
+      description,
+      balanceAfter: newBalance,
+      date: now,
+    });
+    withdrawForm.reset();
+  } catch (error) {
+    showError(error.message || "Ocurrió un error al procesar el retiro.");
   }
 });

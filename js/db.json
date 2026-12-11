@@ -1,15 +1,109 @@
 {
   "users": [
-    { "id": 1, "name": "Laura Gómez", "document": "1000000001", "birthDate": "1998-05-14", "email": "laura@correo.com", "phone": "3000000000", "password": "Demo1234*", "role": "client", "createdAt": "2026-01-10T10:00:00Z" },
-    { "id": 2, "name": "Carlos Ruiz", "document": "1000000002", "birthDate": "1995-03-02", "email": "carlos@correo.com", "phone": "3000000001", "password": "Demo1234*", "role": "client", "createdAt": "2026-01-11T10:00:00Z" },
-    { "id": 3, "name": "Sofía Pérez", "document": "1000000003", "birthDate": "2010-08-20", "email": "sofia@correo.com", "phone": "3000000002", "password": "Demo1234*", "role": "client", "createdAt": "2026-01-12T10:00:00Z" }
+    {
+      "id": "1",
+      "name": "Laura Gómez",
+      "document": "1000000001",
+      "birthDate": "1998-05-14",
+      "email": "laura@correo.com",
+      "phone": "3000000000",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-10T10:00:00Z"
+    },
+    {
+      "id": "2",
+      "name": "Carlos Ruiz",
+      "document": "1000000002",
+      "birthDate": "1995-03-02",
+      "email": "carlos@correo.com",
+      "phone": "3000000001",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-11T10:00:00Z"
+    },
+    {
+      "id": "3",
+      "name": "Sofía Pérez",
+      "document": "1000000003",
+      "birthDate": "2010-08-20",
+      "email": "sofia@correo.com",
+      "phone": "3000000002",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-12T10:00:00Z"
+    }
   ],
   "accounts": [
-    { "id": 1, "userId": 1, "number": "4001234567", "type": "savings", "balance": 1500000, "status": "active", "createdAt": "2026-01-10T10:05:00Z" },
-    { "id": 2, "userId": 1, "number": "4001234568", "type": "checking", "balance": 800000, "status": "active", "createdAt": "2026-01-10T10:06:00Z" },
-    { "id": 3, "userId": 2, "number": "4001234569", "type": "savings", "balance": 2000000, "status": "active", "createdAt": "2026-01-11T10:05:00Z" }
+    {
+      "id": "1",
+      "userId": 1,
+      "number": "4001234567",
+      "type": "savings",
+      "balance": 1500000,
+      "status": "active",
+      "createdAt": "2026-01-10T10:05:00Z"
+    },
+    {
+      "id": "2",
+      "userId": 1,
+      "number": "4001234568",
+      "type": "checking",
+      "balance": 800000,
+      "status": "active",
+      "createdAt": "2026-01-10T10:06:00Z"
+    },
+    {
+      "id": "3",
+      "userId": 2,
+      "number": "4001234569",
+      "type": "savings",
+      "balance": 2000000,
+      "status": "active",
+      "createdAt": "2026-01-11T10:05:00Z"
+    }
   ],
   "transactions": [
-    { "id": 1, "accountId": 1, "type": "deposit", "amount": 500000, "description": "Depósito inicial", "targetAccount": null, "balanceAfter": 1500000, "date": "2026-01-10T10:10:00Z" }
-  ]
+    {
+      "id": "1",
+      "accountId": 1,
+      "type": "deposit",
+      "amount": 500000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 1500000,
+      "date": "2026-01-10T10:10:00Z"
+    },
+    {
+      "accountId": "1",
+      "type": "deposit",
+      "amount": 35000,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 1535000,
+      "date": "2026-12-11T01:40:03.569Z",
+      "id": "Li7LE5460a8"
+    },
+    {
+      "accountId": "1",
+      "type": "deposit",
+      "amount": 1,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 1535001,
+      "date": "2026-12-11T01:46:37.593Z",
+      "id": "3V0UgiU5nU4"
+    },
+    {
+      "accountId": "1",
+      "type": "withdrawal",
+      "amount": 35001,
+      "description": "Retiro de cuenta",
+      "targetAccount": null,
+      "balanceAfter": 1500000,
+      "date": "2026-12-11T01:50:21.354Z",
+      "id": "GMlUmr_Y-so"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
