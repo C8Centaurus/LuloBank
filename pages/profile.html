@@ -1,1 +1,126 @@
-m
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi perfil | LuloBank</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="../assets/css/auth.css">
+  <link rel="stylesheet" href="../assets/css/profile.css">
+  <script type="module" src="../js/guard.js"></script>
+</head>
+
+<body class="min-h-screen fondo">
+  <header class="barra">
+    <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+      <img class="h-14 w-auto self-start" src="../assets/images/logo-verde.png" alt="LuloBank">
+      <nav class="flex flex-wrap items-center gap-6 text-sm" aria-label="Navegación principal">
+        <a class="menu-link" href="operations.html">Operaciones</a>
+        <a class="menu-link menu-link-activo" href="profile.html" aria-current="page">Perfil</a>
+        <button class="menu-link" type="button" data-logout>Cerrar sesión</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl space-y-6 px-6 py-8">
+    <div>
+      <h1 class="text-[32px] font-bold">Mi perfil</h1>
+      <p class="mt-1 texto-secundario">Consulta y actualiza tus datos.</p>
+    </div>
+
+    <!-- 1. Resumen: se llena desde js/profile.js -->
+    <section class="tarjeta flex items-center gap-4">
+      <div id="perfil-inicial" class="avatar" aria-hidden="true"></div>
+      <div>
+        <h2 id="perfil-nombre" class="text-xl font-semibold"></h2>
+        <p id="perfil-correo" class="text-sm texto-secundario"></p>
+        <p id="perfil-desde" class="text-sm texto-secundario"></p>
+      </div>
+    </section>
+
+    <!-- 2. Datos personales -->
+    <section class="tarjeta">
+      <h2 class="text-xl font-semibold">Datos personales</h2>
+      <form id="profile-form" class="mt-6 grid gap-5 sm:grid-cols-2" novalidate>
+        <label class="block text-sm sm:col-span-2">
+          Nombre completo
+          <input class="campo" type="text" id="name" name="name" autocomplete="name" required>
+        </label>
+
+        <label class="block text-sm">
+          Número de documento
+          <input class="campo" type="text" id="document" name="document" disabled>
+        </label>
+
+        <label class="block text-sm">
+          Fecha de nacimiento
+          <input class="campo" type="date" id="birthDate" name="birthDate" disabled>
+        </label>
+
+        <label class="block text-sm">
+          Correo electrónico
+          <input class="campo" type="email" id="email" name="email" autocomplete="email" required>
+        </label>
+
+        <label class="block text-sm">
+          Teléfono celular
+          <input class="campo" type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" required>
+        </label>
+
+        <p class="text-sm texto-secundario sm:col-span-2">
+          El documento y la fecha de nacimiento no se pueden cambiar.
+        </p>
+
+        <p id="profile-message" class="text-sm texto-error sm:col-span-2" role="alert"></p>
+
+        <div class="sm:col-span-2">
+          <button class="boton boton-auto" type="submit">Guardar cambios</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Cambio de contraseña -->
+    <section class="tarjeta">
+      <h2 class="text-xl font-semibold">Cambiar contraseña</h2>
+      <form id="password-form" class="mt-6 grid gap-5 sm:grid-cols-2" novalidate>
+        <label class="block text-sm sm:col-span-2">
+          Contraseña actual
+          <input class="campo" type="password" id="currentPassword" name="currentPassword"
+            autocomplete="current-password" required>
+        </label>
+
+        <label class="block text-sm">
+          Nueva contraseña
+          <input class="campo" type="password" id="newPassword" name="newPassword" autocomplete="new-password"
+            required>
+        </label>
+
+        <label class="block text-sm">
+          Confirmar nueva contraseña
+          <input class="campo" type="password" id="confirmNewPassword" name="confirmNewPassword"
+            autocomplete="new-password" required>
+        </label>
+
+        <p class="text-sm texto-secundario sm:col-span-2">
+          Mínimo 8 caracteres, con al menos una letra y un número.
+        </p>
+
+        <p id="password-message" class="text-sm texto-error sm:col-span-2" role="alert"></p>
+
+        <div class="sm:col-span-2">
+          <button class="boton boton-auto" type="submit">Cambiar contraseña</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="../js/profile.js"></script>
+</body>
+
+</html>

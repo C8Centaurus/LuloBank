@@ -1,0 +1,45 @@
+/* Vista de perfil. Usa los colores (variables) que ya están en auth.css */
+
+.barra { background: var(--azul-secundario); }
+
+.menu-link {
+  color: var(--gris-azulado);
+  cursor: pointer;
+}
+.menu-link:hover { color: var(--blanco); }
+.menu-link-activo {
+  color: var(--verde-lima);
+  font-weight: 600;
+}
+
+.tarjeta {
+  background: var(--azul-secundario);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+/* Dentro de la tarjeta los campos van más oscuros para que se distingan */
+.tarjeta .campo { background: var(--azul-oscuro); }
+.campo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Círculo con la inicial del nombre */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  background: var(--verde-lima);
+  color: var(--azul-oscuro);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Botón que no ocupa todo el ancho */
+.boton-auto {
+  width: auto;
+  padding-inline: 2rem;
+}
