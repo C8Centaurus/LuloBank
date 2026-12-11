@@ -26,17 +26,71 @@ function formatCOP(value) {
 }
 
 function showError(message) {
-  Swal.fire({
+  return Swal.fire({
     icon: "error",
     title: "Operación no permitida",
     text: message,
+    confirmButtonText: "Entendido",
     confirmButtonColor: "#E8FF00",
+    background: "#202538",
+    color: "#FFFFFF",
+    customClass: {
+      confirmButton: "!text-[#141824] font-semibold",
+    },
+  });
+}
+
+function showSystemError(message) {
+  return Swal.fire({
+    icon: "warning",
+    title: "Error de conexión o consistencia",
+    text: message,
+    confirmButtonText: "Entendido",
+    confirmButtonColor: "#E8FF00",
+    background: "#202538",
+    color: "#FFFFFF",
+    customClass: {
+      confirmButton: "!text-[#141824] font-semibold",
+    },
+  });
+}
+
+function showToast(title, icon = "success") {
+  Swal.fire({
+    toast: true,
+    position: "top-end",
+    icon,
+    title,
+    showConfirmButton: false,
+    timer: 2400,
+    timerProgressBar: true,
     background: "#202538",
     color: "#FFFFFF",
   });
 }
 
-// --- 3. CONFIRMACIÓN UNIFICADA (BANK-29) ---
+async function runWithSubmitLock(form, taskFn) {
+  const submitBtn = form?.querySelector('button[type="submit"]');
+  if (form?.dataset.submitting === "true") return;
+
+  if (form) form.dataset.submitting = "true";
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.classList.add("opacity-60", "cursor-not-allowed");
+  }
+
+  try {
+    await taskFn();
+  } finally {
+    if (form) form.dataset.submitting = "false";
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
+    }
+  }
+}
+
+// --- 3. CONFIRMACIÓN UNIFICADA ---
 async function confirmOperation({
   title,
   originLabel,
@@ -99,71 +153,102 @@ async function loadUserAccounts() {
   });
 }
 
-// --- 5. COMPROBANTE Y MOVIMIENTOS RECIENTES UNIFICADOS (BANK-29) ---
-function renderOperationResult({
-  reference,
-  typeLabel,
-  icon,
-  sign,
-  originNumber,
-  targetNumber,
-  subtitleAccount,
-  description,
-  amount,
-  balanceAfter,
-  date,
-}) {
+// --- 5. COMPROBANTE Y MOVIMIENTOS RECIENTES ---
+function buildReceiptPlainText(receipt) {
+  const lines = [
+    "LULO BANK - COMPROBANTE DE OPERACIÓN",
+    `Referencia: #${receipt.reference}`,
+    `Tipo: ${receipt.typeLabel}`,
+  ];
+  if (receipt.originNumber) lines.push(`Cuenta origen: ${receipt.originNumber}`);
+  if (receipt.targetNumber) lines.push(`Cuenta destino: ${receipt.targetNumber}`);
+  lines.push(
+    `Concepto: ${receipt.description}`,
+    `Monto: ${formatCOP(receipt.amount)}`,
+    `Nuevo saldo: ${formatCOP(receipt.balanceAfter)}`,
+    `Fecha: ${new Date(receipt.date).toLocaleString("es-CO")}`
+  );
+  return lines.join("\n");
+}
+
+function renderReceiptCard(receipt) {
   const receiptWrapper = document.getElementById("receipt-wrapper");
   const receiptContainer = document.getElementById("receipt-container");
+  if (!receiptWrapper || !receiptContainer) return;
 
-  if (receiptWrapper && receiptContainer) {
-    receiptWrapper.classList.remove("hidden");
+  receiptWrapper.classList.remove("hidden");
 
-    const originRow = originNumber
-      ? `<div class="flex justify-between">
-           <span style="color: #CBD5E1;">Cuenta origen:</span>
-           <span class="font-medium text-white">${originNumber}</span>
-         </div>`
-      : "";
+  const originRow = receipt.originNumber
+    ? `<div class="flex justify-between">
+         <span style="color: #CBD5E1;">Cuenta origen:</span>
+         <span class="font-medium text-white">${receipt.originNumber}</span>
+       </div>`
+    : "";
 
-    const targetRow = targetNumber
-      ? `<div class="flex justify-between">
-           <span style="color: #CBD5E1;">Cuenta destino:</span>
-           <span class="font-medium text-white">${targetNumber}</span>
-         </div>`
-      : "";
+  const targetRow = receipt.targetNumber
+    ? `<div class="flex justify-between">
+         <span style="color: #CBD5E1;">Cuenta destino:</span>
+         <span class="font-medium text-white">${receipt.targetNumber}</span>
+       </div>`
+    : "";
 
-    receiptContainer.innerHTML = `
-      <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
-        <div class="flex justify-between pb-2 border-b border-white/10">
-          <span style="color: #CBD5E1;">Estado:</span>
-          <span class="font-semibold text-[#22C55E]">Exitosa • Ref #${reference}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Tipo:</span>
-          <span class="font-semibold text-[#E8FF00]">${typeLabel}</span>
-        </div>
-        ${originRow}
-        ${targetRow}
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Concepto:</span>
-          <span class="font-medium text-white">${description}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Monto:</span>
-          <span class="font-bold text-white">${formatCOP(amount)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Nuevo saldo:</span>
-          <span class="font-semibold text-[#E8FF00]">${formatCOP(balanceAfter)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Fecha:</span>
-          <span class="text-white">${new Date(date).toLocaleString("es-CO")}</span>
-        </div>
+  receiptContainer.innerHTML = `
+    <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
+      <div class="flex justify-between pb-2 border-b border-white/10">
+        <span style="color: #CBD5E1;">Estado:</span>
+        <span class="font-semibold text-[#22C55E]">Exitosa • Ref #${receipt.reference}</span>
       </div>
-    `;
+      <div class="flex justify-between">
+        <span style="color: #CBD5E1;">Tipo:</span>
+        <span class="font-semibold text-[#E8FF00]">${receipt.typeLabel}</span>
+      </div>
+      ${originRow}
+      ${targetRow}
+      <div class="flex justify-between">
+        <span style="color: #CBD5E1;">Concepto:</span>
+        <span class="font-medium text-white">${receipt.description}</span>
+      </div>
+      <div class="flex justify-between">
+        <span style="color: #CBD5E1;">Monto:</span>
+        <span class="font-bold text-white">${formatCOP(receipt.amount)}</span>
+      </div>
+      <div class="flex justify-between">
+        <span style="color: #CBD5E1;">Nuevo saldo:</span>
+        <span class="font-semibold text-[#E8FF00]">${formatCOP(receipt.balanceAfter)}</span>
+      </div>
+      <div class="flex justify-between">
+        <span style="color: #CBD5E1;">Fecha:</span>
+        <span class="text-white">${new Date(receipt.date).toLocaleString("es-CO")}</span>
+      </div>
+      <div class="pt-2.5 border-t border-white/10 flex justify-end">
+        <button type="button" id="btn-copy-receipt"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white transition cursor-pointer">
+          <i data-lucide="copy" class="w-3.5 h-3.5 text-[#E8FF00]"></i>
+          Copiar comprobante
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-copy-receipt")?.addEventListener("click", async () => {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard no disponible");
+      }
+      await navigator.clipboard.writeText(buildReceiptPlainText(receipt));
+      showToast("Comprobante copiado");
+    } catch {
+      showToast("No se pudo copiar en este navegador", "warning");
+    }
+  });
+
+  if (window.lucide) {
+    window.lucide.createIcons();
   }
+}
+
+function renderOperationResult(receipt) {
+  renderReceiptCard(receipt);
 
   const recentList = document.getElementById("recent-operations-list");
   if (recentList) {
@@ -171,28 +256,38 @@ function renderOperationResult({
       recentList.innerHTML = "";
     }
 
-    const isPositive = sign === "+";
+    const isPositive = receipt.sign === "+";
     const amountColor = isPositive ? "text-[#E8FF00]" : "text-white";
     const badgeClass = isPositive ? "lulo-badge--lavender" : "lulo-badge--lime";
 
-    const item = document.createElement("div");
+    const item = document.createElement("button");
+    item.type = "button";
+    item.title = "Ver comprobante";
     item.className =
-      "flex items-center justify-between py-3 first:pt-0 last:pb-0 animate__animated animate__fadeInDown";
+      "w-full text-left flex items-center justify-between py-3 px-2 -mx-2 rounded-xl hover:bg-white/5 transition cursor-pointer animate__animated animate__fadeInDown";
     item.innerHTML = `
       <div class="flex items-center gap-4">
         <div class="lulo-badge ${badgeClass}">
-          <i data-lucide="${icon}" class="w-5 h-5"></i>
+          <i data-lucide="${receipt.icon}" class="w-5 h-5"></i>
         </div>
         <div>
-          <p class="text-[16px] font-semibold text-white">${typeLabel}</p>
-          <p class="text-[14px]" style="color: #CBD5E1;">${description} • ${subtitleAccount}</p>
+          <p class="text-[16px] font-semibold text-white">${receipt.typeLabel}</p>
+          <p class="text-[14px]" style="color: #CBD5E1;">${receipt.description} • ${receipt.subtitleAccount}</p>
         </div>
       </div>
       <div class="text-right">
-        <p class="text-[16px] font-semibold ${amountColor}">${sign} ${formatCOP(amount)}</p>
-        <p class="text-[14px]" style="color: #CBD5E1;">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
+        <p class="text-[16px] font-semibold ${amountColor}">${receipt.sign} ${formatCOP(receipt.amount)}</p>
+        <p class="text-[14px]" style="color: #CBD5E1;">${new Date(receipt.date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
       </div>
     `;
+
+    item.addEventListener("click", () => {
+      renderReceiptCard(receipt);
+      document
+        .getElementById("receipt-wrapper")
+        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
     recentList.prepend(item);
   }
 
@@ -201,402 +296,472 @@ function renderOperationResult({
   }
 }
 
-// --- 6. DEPÓSITOS (BANK-25) ---
+// --- 6. DEPÓSITOS (BANK-25 + BANK-30) ---
 const depositForm = document.getElementById("form-deposit");
 
-depositForm?.addEventListener("submit", async (e) => {
+depositForm?.addEventListener("submit", (e) => {
   e.preventDefault();
+  runWithSubmitLock(depositForm, async () => {
+    const accountId = document.getElementById("deposit-account").value;
+    const rawAmount = document.getElementById("deposit-amount").value.trim();
+    const rawDescription = document.getElementById("deposit-description").value.trim();
 
-  const accountId = document.getElementById("deposit-account").value;
-  const rawAmount = document.getElementById("deposit-amount").value.trim();
-  const rawDescription = document.getElementById("deposit-description").value.trim();
-
-  if (!accountId) {
-    showError("Debes seleccionar una cuenta destino.");
-    return;
-  }
-
-  const amount = Number(rawAmount);
-  if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
-    showError("Ingresa un monto válido mayor a $0.");
-    return;
-  }
-
-  const description = rawDescription || "Depósito a cuenta";
-
-  try {
-    const account = await getAccountById(accountId);
-
-    if (account.status !== "active") {
-      showError("Esta cuenta se encuentra bloqueada y no permite depósitos.");
+    if (!accountId) {
+      await showError("Debes seleccionar una cuenta destino.");
       return;
     }
 
-    const confirmed = await confirmOperation({
-      title: "Confirmar depósito",
-      targetLabel: "Cuenta destino",
-      targetNumber: account.number,
-      description,
-      amount,
-    });
-    if (!confirmed) return;
+    const amount = Number(rawAmount);
+    if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
+      await showError("Ingresa un monto válido mayor a $0.");
+      return;
+    }
 
-    const newBalance = Number(account.balance) + amount;
-    const now = new Date().toISOString();
+    const description = rawDescription || "Depósito a cuenta";
 
-    await updateAccount(account.id, { balance: newBalance });
+    try {
+      const account = await getAccountById(accountId);
+      if (!account) {
+        await showError("La cuenta seleccionada no existe.");
+        return;
+      }
 
-    const createdTx = await createTransaction({
-      accountId: account.id,
-      type: "deposit",
-      amount,
-      description,
-      targetAccount: null,
-      balanceAfter: newBalance,
-      date: now,
-    });
+      if (account.status !== "active") {
+        await showError("Esta cuenta se encuentra bloqueada y no permite depósitos.");
+        return;
+      }
 
-    await loadUserAccounts();
-    renderOperationResult({
-      reference: createdTx?.id || Date.now().toString(36).toUpperCase(),
-      typeLabel: "Depósito",
-      icon: "arrow-down",
-      sign: "+",
-      targetNumber: account.number,
-      subtitleAccount: `Cuenta ${account.number}`,
-      description,
-      amount,
-      balanceAfter: newBalance,
-      date: now,
-    });
-    depositForm.reset();
-  } catch (error) {
-    showError(error.message || "Ocurrió un error al procesar el depósito.");
-  }
+      const confirmed = await confirmOperation({
+        title: "Confirmar depósito",
+        targetLabel: "Cuenta destino",
+        targetNumber: account.number,
+        description,
+        amount,
+      });
+      if (!confirmed) return;
+
+      const newBalance = Number(account.balance) + amount;
+      const now = new Date().toISOString();
+
+      await updateAccount(account.id, { balance: newBalance });
+
+      let createdTx = null;
+      try {
+        createdTx = await createTransaction({
+          accountId: account.id,
+          type: "deposit",
+          amount,
+          description,
+          targetAccount: null,
+          balanceAfter: newBalance,
+          date: now,
+        });
+      } catch {
+        await loadUserAccounts().catch(() => {});
+        await showSystemError(
+          "El saldo se actualizó, pero hubo un error al registrar el movimiento. Verifica el historial."
+        );
+        return;
+      }
+
+      await loadUserAccounts();
+      renderOperationResult({
+        reference: createdTx?.id || Date.now().toString(36).toUpperCase(),
+        typeLabel: "Depósito",
+        icon: "arrow-down",
+        sign: "+",
+        targetNumber: account.number,
+        subtitleAccount: `Cuenta ${account.number}`,
+        description,
+        amount,
+        balanceAfter: newBalance,
+        date: now,
+      });
+      depositForm.reset();
+    } catch (error) {
+      await showSystemError(
+        error?.message || "No se pudo completar el depósito por un problema de conexión."
+      );
+    }
+  });
 });
 
-// --- 7. RETIROS (BANK-26) ---
+// --- 7. RETIROS (BANK-26 + BANK-30) ---
 const withdrawForm = document.getElementById("form-withdraw");
 
-withdrawForm?.addEventListener("submit", async (e) => {
+withdrawForm?.addEventListener("submit", (e) => {
   e.preventDefault();
+  runWithSubmitLock(withdrawForm, async () => {
+    const accountId = document.getElementById("withdraw-account").value;
+    const rawAmount = document.getElementById("withdraw-amount").value.trim();
+    const rawDescription = document.getElementById("withdraw-description").value.trim();
 
-  const accountId = document.getElementById("withdraw-account").value;
-  const rawAmount = document.getElementById("withdraw-amount").value.trim();
-  const rawDescription = document.getElementById("withdraw-description").value.trim();
-
-  if (!accountId) {
-    showError("Debes seleccionar una cuenta origen.");
-    return;
-  }
-
-  const amount = Number(rawAmount);
-  if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
-    showError("Ingresa un monto válido mayor a $0.");
-    return;
-  }
-
-  const description = rawDescription || "Retiro de cuenta";
-
-  try {
-    const account = await getAccountById(accountId);
-
-    if (account.status !== "active") {
-      showError("Esta cuenta se encuentra bloqueada y no permite retiros.");
+    if (!accountId) {
+      await showError("Debes seleccionar una cuenta origen.");
       return;
     }
 
-    const currentBalance = Number(account.balance);
-    if (amount > currentBalance) {
-      showError(`Saldo insuficiente. Tu saldo disponible es ${formatCOP(currentBalance)}.`);
+    const amount = Number(rawAmount);
+    if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
+      await showError("Ingresa un monto válido mayor a $0.");
       return;
     }
 
-    const confirmed = await confirmOperation({
-      title: "Confirmar retiro",
-      originLabel: "Cuenta origen",
-      originNumber: account.number,
-      description,
-      amount,
-    });
-    if (!confirmed) return;
+    const description = rawDescription || "Retiro de cuenta";
 
-    const newBalance = currentBalance - amount;
-    const now = new Date().toISOString();
+    try {
+      const account = await getAccountById(accountId);
+      if (!account) {
+        await showError("La cuenta seleccionada no existe.");
+        return;
+      }
 
-    await updateAccount(account.id, { balance: newBalance });
+      if (account.status !== "active") {
+        await showError("Esta cuenta se encuentra bloqueada y no permite retiros.");
+        return;
+      }
 
-    const createdTx = await createTransaction({
-      accountId: account.id,
-      type: "withdrawal",
-      amount,
-      description,
-      targetAccount: null,
-      balanceAfter: newBalance,
-      date: now,
-    });
+      const currentBalance = Number(account.balance);
+      if (amount > currentBalance) {
+        await showError(`Saldo insuficiente. Tu saldo disponible es ${formatCOP(currentBalance)}.`);
+        return;
+      }
 
-    await loadUserAccounts();
-    renderOperationResult({
-      reference: createdTx?.id || Date.now().toString(36).toUpperCase(),
-      typeLabel: "Retiro",
-      icon: "arrow-up",
-      sign: "-",
-      originNumber: account.number,
-      subtitleAccount: `Cuenta ${account.number}`,
-      description,
-      amount,
-      balanceAfter: newBalance,
-      date: now,
-    });
-    withdrawForm.reset();
-  } catch (error) {
-    showError(error.message || "Ocurrió un error al procesar el retiro.");
-  }
+      const confirmed = await confirmOperation({
+        title: "Confirmar retiro",
+        originLabel: "Cuenta origen",
+        originNumber: account.number,
+        description,
+        amount,
+      });
+      if (!confirmed) return;
+
+      const newBalance = currentBalance - amount;
+      const now = new Date().toISOString();
+
+      await updateAccount(account.id, { balance: newBalance });
+
+      let createdTx = null;
+      try {
+        createdTx = await createTransaction({
+          accountId: account.id,
+          type: "withdrawal",
+          amount,
+          description,
+          targetAccount: null,
+          balanceAfter: newBalance,
+          date: now,
+        });
+      } catch {
+        await loadUserAccounts().catch(() => {});
+        await showSystemError(
+          "El saldo se actualizó, pero hubo un error al registrar el movimiento. Verifica el historial."
+        );
+        return;
+      }
+
+      await loadUserAccounts();
+      renderOperationResult({
+        reference: createdTx?.id || Date.now().toString(36).toUpperCase(),
+        typeLabel: "Retiro",
+        icon: "arrow-up",
+        sign: "-",
+        originNumber: account.number,
+        subtitleAccount: `Cuenta ${account.number}`,
+        description,
+        amount,
+        balanceAfter: newBalance,
+        date: now,
+      });
+      withdrawForm.reset();
+    } catch (error) {
+      await showSystemError(
+        error?.message || "No se pudo completar el retiro por un problema de conexión."
+      );
+    }
+  });
 });
 
-// --- 8. TRANSFERENCIAS ENTRE CUENTAS PROPIAS (BANK-27) ---
+// --- 8. TRANSFERENCIAS ENTRE CUENTAS PROPIAS (BANK-27 + BANK-30) ---
 const ownTransferForm = document.getElementById("form-transfer-own");
 
-ownTransferForm?.addEventListener("submit", async (e) => {
+ownTransferForm?.addEventListener("submit", (e) => {
   e.preventDefault();
+  runWithSubmitLock(ownTransferForm, async () => {
+    const originAccountId = document.getElementById("own-from-account").value;
+    const targetAccountId = document.getElementById("own-to-account").value;
+    const rawAmount = document.getElementById("own-amount").value.trim();
+    const rawDescription = document.getElementById("own-description").value.trim();
 
-  const originAccountId = document.getElementById("own-from-account").value;
-  const targetAccountId = document.getElementById("own-to-account").value;
-  const rawAmount = document.getElementById("own-amount").value.trim();
-  const rawDescription = document.getElementById("own-description").value.trim();
-
-  if (!originAccountId) {
-    showError("Debes seleccionar una cuenta origen.");
-    return;
-  }
-
-  if (!targetAccountId) {
-    showError("Debes seleccionar una cuenta destino.");
-    return;
-  }
-
-  if (originAccountId === targetAccountId) {
-    showError("La cuenta destino debe ser diferente a la cuenta origen.");
-    return;
-  }
-
-  const amount = Number(rawAmount);
-  if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
-    showError("Ingresa un monto válido mayor a $0.");
-    return;
-  }
-
-  const description = rawDescription || "Transferencia entre mis cuentas";
-
-  try {
-    const [originAccount, targetAccount] = await Promise.all([
-      getAccountById(originAccountId),
-      getAccountById(targetAccountId),
-    ]);
-
-    if (String(originAccount.userId) !== String(targetAccount.userId)) {
-      showError("Solo puedes realizar transferencias entre tus propias cuentas.");
+    if (!originAccountId) {
+      await showError("Debes seleccionar una cuenta origen.");
       return;
     }
 
-    if (originAccount.status !== "active") {
-      showError("Tu cuenta origen está bloqueada y no permite transferencias.");
+    if (!targetAccountId) {
+      await showError("Debes seleccionar una cuenta destino.");
       return;
     }
 
-    if (targetAccount.status !== "active") {
-      showError("La cuenta destino está bloqueada y no puede recibir transferencias.");
+    if (originAccountId === targetAccountId) {
+      await showError("La cuenta destino debe ser diferente a la cuenta origen.");
       return;
     }
 
-    const originBalance = Number(originAccount.balance);
-    if (amount > originBalance) {
-      showError(`Saldo insuficiente. Tu saldo disponible es ${formatCOP(originBalance)}.`);
+    const amount = Number(rawAmount);
+    if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
+      await showError("Ingresa un monto válido mayor a $0.");
       return;
     }
 
-    const confirmed = await confirmOperation({
-      title: "Confirmar transferencia",
-      originLabel: "Desde",
-      originNumber: originAccount.number,
-      targetLabel: "Hacia",
-      targetNumber: targetAccount.number,
-      description,
-      amount,
-    });
-    if (!confirmed) return;
+    const description = rawDescription || "Transferencia entre mis cuentas";
 
-    const newOriginBalance = originBalance - amount;
-    const newTargetBalance = Number(targetAccount.balance) + amount;
-    const now = new Date().toISOString();
+    try {
+      const [originAccount, targetAccount] = await Promise.all([
+        getAccountById(originAccountId),
+        getAccountById(targetAccountId),
+      ]);
 
-    await Promise.all([
-      updateAccount(originAccount.id, { balance: newOriginBalance }),
-      updateAccount(targetAccount.id, { balance: newTargetBalance }),
-    ]);
+      if (!originAccount || !targetAccount) {
+        await showError("Una de las cuentas seleccionadas no existe.");
+        return;
+      }
 
-    const [createdOriginTx] = await Promise.all([
-      createTransaction({
-        accountId: originAccount.id,
-        type: "transfer",
-        amount,
+      if (String(originAccount.userId) !== String(targetAccount.userId)) {
+        await showError("Solo puedes realizar transferencias entre tus propias cuentas.");
+        return;
+      }
+
+      if (originAccount.status !== "active") {
+        await showError("Tu cuenta origen está bloqueada y no permite transferencias.");
+        return;
+      }
+
+      if (targetAccount.status !== "active") {
+        await showError("La cuenta destino está bloqueada y no puede recibir transferencias.");
+        return;
+      }
+
+      const originBalance = Number(originAccount.balance);
+      if (amount > originBalance) {
+        await showError(`Saldo insuficiente. Tu saldo disponible es ${formatCOP(originBalance)}.`);
+        return;
+      }
+
+      const confirmed = await confirmOperation({
+        title: "Confirmar transferencia",
+        originLabel: "Desde",
+        originNumber: originAccount.number,
+        targetLabel: "Hacia",
+        targetNumber: targetAccount.number,
         description,
-        targetAccount: targetAccount.number,
+        amount,
+      });
+      if (!confirmed) return;
+
+      const newOriginBalance = originBalance - amount;
+      const newTargetBalance = Number(targetAccount.balance) + amount;
+      const now = new Date().toISOString();
+
+      await Promise.all([
+        updateAccount(originAccount.id, { balance: newOriginBalance }),
+        updateAccount(targetAccount.id, { balance: newTargetBalance }),
+      ]);
+
+      let createdOriginTx = null;
+      try {
+        const [originTx] = await Promise.all([
+          createTransaction({
+            accountId: originAccount.id,
+            type: "transfer",
+            amount,
+            description,
+            targetAccount: targetAccount.number,
+            balanceAfter: newOriginBalance,
+            date: now,
+          }),
+          createTransaction({
+            accountId: targetAccount.id,
+            type: "deposit",
+            amount,
+            description: `Transferencia desde ${originAccount.number}`,
+            targetAccount: originAccount.number,
+            balanceAfter: newTargetBalance,
+            date: now,
+          }),
+        ]);
+        createdOriginTx = originTx;
+      } catch {
+        await loadUserAccounts().catch(() => {});
+        await showSystemError(
+          "Los saldos se actualizaron, pero hubo un error al registrar los movimientos. Verifica el historial."
+        );
+        return;
+      }
+
+      await loadUserAccounts();
+      renderOperationResult({
+        reference: createdOriginTx?.id || Date.now().toString(36).toUpperCase(),
+        typeLabel: "Transferencia entre cuentas",
+        icon: "arrow-up-right",
+        sign: "-",
+        originNumber: originAccount.number,
+        targetNumber: targetAccount.number,
+        subtitleAccount: `A cuenta ${targetAccount.number}`,
+        description,
+        amount,
         balanceAfter: newOriginBalance,
         date: now,
-      }),
-      createTransaction({
-        accountId: targetAccount.id,
-        type: "deposit",
-        amount,
-        description: `Transferencia desde ${originAccount.number}`,
-        targetAccount: originAccount.number,
-        balanceAfter: newTargetBalance,
-        date: now,
-      }),
-    ]);
-
-    await loadUserAccounts();
-    renderOperationResult({
-      reference: createdOriginTx?.id || Date.now().toString(36).toUpperCase(),
-      typeLabel: "Transferencia entre cuentas",
-      icon: "arrow-up-right",
-      sign: "-",
-      originNumber: originAccount.number,
-      targetNumber: targetAccount.number,
-      subtitleAccount: `A cuenta ${targetAccount.number}`,
-      description,
-      amount,
-      balanceAfter: newOriginBalance,
-      date: now,
-    });
-    ownTransferForm.reset();
-  } catch (error) {
-    showError(error.message || "Ocurrió un error al procesar la transferencia.");
-  }
+      });
+      ownTransferForm.reset();
+    } catch (error) {
+      await loadUserAccounts().catch(() => {});
+      await showSystemError(
+        error?.message || "No se pudo completar la transferencia por un problema de conexión."
+      );
+    }
+  });
 });
 
-// --- 9. TRANSFERENCIAS A TERCEROS (BANK-28) ---
+// --- 9. TRANSFERENCIAS A TERCEROS (BANK-28 + BANK-30) ---
 const thirdTransferForm = document.getElementById("form-transfer-third");
 
-thirdTransferForm?.addEventListener("submit", async (e) => {
+thirdTransferForm?.addEventListener("submit", (e) => {
   e.preventDefault();
+  runWithSubmitLock(thirdTransferForm, async () => {
+    const originAccountId = document.getElementById("third-from-account").value;
+    const targetNumber = document.getElementById("third-target-number").value.trim();
+    const rawAmount = document.getElementById("third-amount").value.trim();
+    const rawDescription = document.getElementById("third-description").value.trim();
 
-  const originAccountId = document.getElementById("third-from-account").value;
-  const targetNumber = document.getElementById("third-target-number").value.trim();
-  const rawAmount = document.getElementById("third-amount").value.trim();
-  const rawDescription = document.getElementById("third-description").value.trim();
-
-  if (!originAccountId) {
-    showError("Debes seleccionar una cuenta origen.");
-    return;
-  }
-
-  if (!targetNumber) {
-    showError("Ingresa el número de cuenta destino.");
-    return;
-  }
-
-  const amount = Number(rawAmount);
-  if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
-    showError("Ingresa un monto válido mayor a $0.");
-    return;
-  }
-
-  const description = rawDescription || "Transferencia a tercero";
-
-  try {
-    const [originAccount, targetAccount] = await Promise.all([
-      getAccountById(originAccountId),
-      getAccountByNumber(targetNumber),
-    ]);
-
-    if (!targetAccount) {
-      showError("La cuenta destino no existe en Lulo Bank.");
+    if (!originAccountId) {
+      await showError("Debes seleccionar una cuenta origen.");
       return;
     }
 
-    if (String(targetAccount.userId) === String(originAccount.userId)) {
-      showError("Esa cuenta es tuya. Usa la opción 'Entre mis cuentas' para transferirte.");
+    if (!targetNumber) {
+      await showError("Ingresa el número de cuenta destino.");
       return;
     }
 
-    if (originAccount.status !== "active") {
-      showError("Tu cuenta origen está bloqueada y no permite transferencias.");
+    const amount = Number(rawAmount);
+    if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
+      await showError("Ingresa un monto válido mayor a $0.");
       return;
     }
 
-    if (targetAccount.status !== "active") {
-      showError("La cuenta destino está bloqueada y no puede recibir transferencias.");
-      return;
-    }
+    const description = rawDescription || "Transferencia a tercero";
 
-    const originBalance = Number(originAccount.balance);
-    if (amount > originBalance) {
-      showError(`Saldo insuficiente. Tu saldo disponible es ${formatCOP(originBalance)}.`);
-      return;
-    }
+    try {
+      const [originAccount, targetAccount] = await Promise.all([
+        getAccountById(originAccountId),
+        getAccountByNumber(targetNumber),
+      ]);
 
-    const confirmed = await confirmOperation({
-      title: "Confirmar transferencia a tercero",
-      originLabel: "Desde",
-      originNumber: originAccount.number,
-      targetLabel: "Cuenta destino",
-      targetNumber: targetAccount.number,
-      description,
-      amount,
-    });
-    if (!confirmed) return;
+      if (!originAccount) {
+        await showError("La cuenta origen seleccionada no existe.");
+        return;
+      }
 
-    const newOriginBalance = originBalance - amount;
-    const newTargetBalance = Number(targetAccount.balance) + amount;
-    const now = new Date().toISOString();
+      if (!targetAccount) {
+        await showError("La cuenta destino no existe en Lulo Bank.");
+        return;
+      }
 
-    await Promise.all([
-      updateAccount(originAccount.id, { balance: newOriginBalance }),
-      updateAccount(targetAccount.id, { balance: newTargetBalance }),
-    ]);
+      if (String(targetAccount.userId) === String(originAccount.userId)) {
+        await showError("Esa cuenta es tuya. Usa la opción 'Entre mis cuentas' para transferirte.");
+        return;
+      }
 
-    const [createdOriginTx] = await Promise.all([
-      createTransaction({
-        accountId: originAccount.id,
-        type: "transfer",
-        amount,
+      if (originAccount.status !== "active") {
+        await showError("Tu cuenta origen está bloqueada y no permite transferencias.");
+        return;
+      }
+
+      if (targetAccount.status !== "active") {
+        await showError("La cuenta destino está bloqueada y no puede recibir transferencias.");
+        return;
+      }
+
+      const originBalance = Number(originAccount.balance);
+      if (amount > originBalance) {
+        await showError(`Saldo insuficiente. Tu saldo disponible es ${formatCOP(originBalance)}.`);
+        return;
+      }
+
+      const confirmed = await confirmOperation({
+        title: "Confirmar transferencia a tercero",
+        originLabel: "Desde",
+        originNumber: originAccount.number,
+        targetLabel: "Cuenta destino",
+        targetNumber: targetAccount.number,
         description,
-        targetAccount: targetAccount.number,
+        amount,
+      });
+      if (!confirmed) return;
+
+      const newOriginBalance = originBalance - amount;
+      const newTargetBalance = Number(targetAccount.balance) + amount;
+      const now = new Date().toISOString();
+
+      await Promise.all([
+        updateAccount(originAccount.id, { balance: newOriginBalance }),
+        updateAccount(targetAccount.id, { balance: newTargetBalance }),
+      ]);
+
+      let createdOriginTx = null;
+      try {
+        const [originTx] = await Promise.all([
+          createTransaction({
+            accountId: originAccount.id,
+            type: "transfer",
+            amount,
+            description,
+            targetAccount: targetAccount.number,
+            balanceAfter: newOriginBalance,
+            date: now,
+          }),
+          createTransaction({
+            accountId: targetAccount.id,
+            type: "deposit",
+            amount,
+            description: `Transferencia recibida de ${originAccount.number}`,
+            targetAccount: originAccount.number,
+            balanceAfter: newTargetBalance,
+            date: now,
+          }),
+        ]);
+        createdOriginTx = originTx;
+      } catch {
+        await loadUserAccounts().catch(() => {});
+        await showSystemError(
+          "Los saldos se actualizaron, pero hubo un error al registrar los movimientos. Verifica el historial."
+        );
+        return;
+      }
+
+      await loadUserAccounts();
+      renderOperationResult({
+        reference: createdOriginTx?.id || Date.now().toString(36).toUpperCase(),
+        typeLabel: "Transferencia a tercero",
+        icon: "send",
+        sign: "-",
+        originNumber: originAccount.number,
+        targetNumber: targetAccount.number,
+        subtitleAccount: `A cuenta ${targetAccount.number}`,
+        description,
+        amount,
         balanceAfter: newOriginBalance,
         date: now,
-      }),
-      createTransaction({
-        accountId: targetAccount.id,
-        type: "deposit",
-        amount,
-        description: `Transferencia recibida de ${originAccount.number}`,
-        targetAccount: originAccount.number,
-        balanceAfter: newTargetBalance,
-        date: now,
-      }),
-    ]);
-
-    await loadUserAccounts();
-    renderOperationResult({
-      reference: createdOriginTx?.id || Date.now().toString(36).toUpperCase(),
-      typeLabel: "Transferencia a tercero",
-      icon: "send",
-      sign: "-",
-      originNumber: originAccount.number,
-      targetNumber: targetAccount.number,
-      subtitleAccount: `A cuenta ${targetAccount.number}`,
-      description,
-      amount,
-      balanceAfter: newOriginBalance,
-      date: now,
-    });
-    thirdTransferForm.reset();
-  } catch (error) {
-    showError(error.message || "Ocurrió un error al procesar la transferencia.");
-  }
+      });
+      thirdTransferForm.reset();
+    } catch (error) {
+      await loadUserAccounts().catch(() => {});
+      await showSystemError(
+        error?.message || "No se pudo completar la transferencia por un problema de conexión."
+      );
+    }
+  });
 });
 
 // --- 10. NAVEGACIÓN DE PESTAÑAS Y MENÚ MÓVIL ---
@@ -639,7 +804,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   setupNavigation();
   try {
     await loadUserAccounts();
-  } catch (error) {
-    showError("No se pudieron cargar tus cuentas. Verifica que JSON Server esté encendido.");
+  } catch {
+    await showSystemError(
+      "No se pudieron cargar tus cuentas. Verifica que JSON Server esté encendido."
+    );
   }
 });
