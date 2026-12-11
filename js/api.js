@@ -28,6 +28,8 @@ export async function getUserByDocument(document) {
 export const createUser = (user) =>
   request("/users", { method: "POST", body: JSON.stringify(user) });
 
+export const getUserById = (id) => request(`/users/${id}`);
+
 export const getAccountsByUser = (userId) => request(`/accounts?userId=${userId}`);
 export const getAccountById = (id) => request(`/accounts/${id}`);
 export const getAccountByNumber = async (number) => {
