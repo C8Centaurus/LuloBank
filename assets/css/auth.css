@@ -68,6 +68,7 @@ input[type="checkbox"] { accent-color: var(--verde-lima); }
 }
 
 .boton:hover { filter: brightness(0.92); }
+.boton:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .boton:focus-visible {
   outline: 2px solid var(--blanco);
@@ -80,3 +81,6 @@ input[type="checkbox"] { accent-color: var(--verde-lima); }
 }
 
 .enlace:hover { text-decoration: underline; }
+
+/* Texto oscuro en el botón de las alertas (SweetAlert2) */
+.swal2-confirm { color: var(--azul-oscuro) !important; }
