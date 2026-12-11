@@ -6,6 +6,20 @@ const CLAVE_SESION = "session";
 // así "../index.html" apunta al login sin importar desde qué página se use.
 const LOGIN_URL = new URL("../index.html", import.meta.url).href;
 
+// Página a la que se va después de iniciar sesión
+export const HOME_URL = new URL("../pages/operations.html", import.meta.url).href;
+
+// Guarda la sesión cuando el usuario inicia sesión.
+// Nunca se guarda la contraseña.
+export function saveSession(usuario) {
+  const sesion = {
+    id: usuario.id,
+    name: usuario.name,
+    loginAt: new Date().toISOString(), // fecha y hora en que inició sesión
+  };
+  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+}
+
 // Devuelve la sesión guardada, o null si no hay ninguna
 export function getSession() {
   const texto = localStorage.getItem(CLAVE_SESION);
@@ -26,6 +40,13 @@ export function requireAuth() {
     window.location.replace(LOGIN_URL);
   }
   return sesion;
+}
+
+// Se usa en el login: si ya hay sesión, no tiene sentido ver el login
+export function redirectIfLogged() {
+  if (getSession() !== null) {
+    window.location.replace(HOME_URL);
+  }
 }
 
 // Borra la sesión y vuelve al login

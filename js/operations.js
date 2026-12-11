@@ -1,3 +1,4 @@
+import { getSession } from "./auth.js";
 import {
   getAccountsByUser,
   getAccountById,
@@ -6,14 +7,9 @@ import {
   createTransaction,
 } from "./api.js";
 
-// --- 1. SESIÓN (Temporal mientras yesi termina auth.js) ---
+// --- 1. SESIÓN ---
 function getActiveUser() {
-  const stored =
-    localStorage.getItem("user") || sessionStorage.getItem("user");
-  if (stored) {
-    return JSON.parse(stored);
-  }
-  return { id: 1, name: "Laura Gómez" };
+  return getSession();
 }
 
 // --- 2. UTILIDADES DE FORMATO Y ALERTAS ---
