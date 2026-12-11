@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link rel="stylesheet" href="../assets/css/auth.css">
 </head>
 <body class="min-h-screen fondo">
@@ -22,24 +23,20 @@
     <main class="flex items-center justify-center px-6 py-10">
       <div class="w-full max-w-lg">
         <h1 class="text-[32px] font-bold">Crear cuenta</h1>
-        <form id="register-form" class="mt-8 grid gap-5 sm:grid-cols-2" onsubmit="event.preventDefault()">
+        <form id="register-form" class="mt-8 grid gap-5 sm:grid-cols-2" novalidate>
           <label class="block text-sm sm:col-span-2">
             Nombre completo
-            <input class="campo" type="text" id="fullName" name="fullName" autocomplete="name" required>
-          </label>
-
-          <label class="block text-sm">
-            Tipo de documento
-            <select class="campo" id="documentType" name="documentType" required>
-              <option value="">Selecciona</option>
-              <option value="CC">Cédula de ciudadanía</option>
-              <option value="CE">Cédula de extranjería</option>
-            </select>
+            <input class="campo" type="text" id="name" name="name" autocomplete="name" required>
           </label>
 
           <label class="block text-sm">
             Número de documento
-            <input class="campo" type="text" id="documentNumber" name="documentNumber" inputmode="numeric" pattern="[0-9]{6,10}" title="Entre 6 y 10 números" required>
+            <input class="campo" type="text" id="document" name="document" inputmode="numeric" required>
+          </label>
+
+          <label class="block text-sm">
+            Fecha de nacimiento
+            <input class="campo" type="date" id="birthDate" name="birthDate" autocomplete="bday" required>
           </label>
 
           <label class="block text-sm">
@@ -49,17 +46,17 @@
 
           <label class="block text-sm">
             Celular
-            <input class="campo" type="tel" id="phone" name="phone" autocomplete="tel" pattern="3[0-9]{9}" title="10 números, empezando por 3" required>
+            <input class="campo" type="tel" id="phone" name="phone" autocomplete="tel" inputmode="numeric" required>
           </label>
 
           <label class="block text-sm">
             Contraseña
-            <input class="campo" type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+            <input class="campo" type="password" id="password" name="password" autocomplete="new-password" required>
           </label>
 
           <label class="block text-sm">
             Confirmar contraseña
-            <input class="campo" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="8" required>
+            <input class="campo" type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required>
           </label>
 
           <label class="flex items-center gap-2 text-sm sm:col-span-2">
@@ -79,6 +76,6 @@
     </main>
   </div>
 
-  <script src="../js/auth.js" defer></script>
+  <script type="module" src="../js/register.js"></script>
 </body>
 </html>
