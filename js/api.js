@@ -31,8 +31,8 @@ export const createUser = (user) =>
 export const getAccountsByUser = (userId) => request(`/accounts?userId=${userId}`);
 export const getAccountById = (id) => request(`/accounts/${id}`);
 export const getAccountByNumber = async (number) => {
-  const list = await request(`/accounts?number=${number}`);
-  return list[0] || null;
+  const list = await request("/accounts");
+  return list.find((acc) => String(acc.number).trim() === String(number).trim()) || null;
 };
 export const createAccount = (account) =>
   request("/accounts", { method: "POST", body: JSON.stringify(account) });
