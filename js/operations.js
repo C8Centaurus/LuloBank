@@ -214,7 +214,7 @@ depositForm?.addEventListener("submit", async (e) => {
   }
 });
 
-// --- 6. NAVEGACIÓN DE PESTAÑAS Y MENÚ MÓVIL ---
+// ------------------------------------------------------- 6. NAVEGACIÓN DE PESTAÑAS Y MENÚ MÓVIL ---
 function setupNavigation() {
   const tabButtons = document.querySelectorAll("[data-op-tab]");
   const triggerButtons = document.querySelectorAll("[data-op-trigger]");
@@ -258,7 +258,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     showError("No se pudieron cargar tus cuentas. Verifica que JSON Server esté encendido.");
   }
 });
-// --- Implementacion de Retiros ---
+// ------------------------------------------------------------------------------------------ Implementacion de Retiros ---
 async function confirmWithdrawal(account, amount, description) {
   const result = await Swal.fire({
     title: "Confirmar retiro",
@@ -413,7 +413,9 @@ withdrawForm?.addEventListener("submit", async (e) => {
     showError(error.message || "Ocurrió un error al procesar el retiro.");
   }
 });
-// --- Implementacion de transferencias ---
+
+// -------------------------------------------------------------------------------------- Implementacion de transferencias ---
+
 async function confirmOwnTransfer(originAccount, targetAccount, amount, description) {
   const result = await Swal.fire({
     title: "Confirmar transferencia",
@@ -609,6 +611,208 @@ ownTransferForm?.addEventListener("submit", async (e) => {
       date: now,
     });
     ownTransferForm.reset();
+  } catch (error) {
+    showError(error.message || "Ocurrió un error al procesar la transferencia.");
+  }
+});
+
+// -------------------------------------------------------------------------------------- Implementacion de transferencias a terceros---
+
+async function confirmThirdTransfer(originAccount, targetAccount, amount, description) {
+  const result = await Swal.fire({
+    title: "Confirmar transferencia a tercero",
+    html: `
+      <p style="color: #E2E8F0;" class="text-sm">Desde: <strong style="color: #FFFFFF;">${originAccount.number}</strong></p>
+      <p style="color: #E2E8F0;" class="text-sm mt-1">Cuenta destino: <strong style="color: #FFFFFF;">${targetAccount.number}</strong></p>
+      <p style="color: #E2E8F0;" class="text-sm mt-1">Concepto: <span style="color: #FFFFFF;">${description}</span></p>
+      <p style="color: #E8FF00;" class="text-2xl font-bold mt-3">${formatCOP(amount)}</p>
+    `,
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Confirmar",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#E8FF00",
+    cancelButtonColor: "#303952",
+    background: "#202538",
+    color: "#FFFFFF",
+    customClass: {
+      confirmButton: "!text-[#141824] font-semibold",
+      cancelButton: "!text-[#E2E8F0]",
+    },
+  });
+  return result.isConfirmed;
+}
+
+function renderThirdTransferResult({ originAccount, targetAccount, amount, description, balanceAfter, date }) {
+  const receiptWrapper = document.getElementById("receipt-wrapper");
+  const receiptContainer = document.getElementById("receipt-container");
+
+  if (receiptWrapper && receiptContainer) {
+    receiptWrapper.classList.remove("hidden");
+    receiptContainer.innerHTML = `
+      <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Tipo:</span>
+          <span class="font-semibold text-[#E8FF00]">Transferencia a tercero</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Cuenta origen:</span>
+          <span class="font-medium">${originAccount.number}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Cuenta destino:</span>
+          <span class="font-medium">${targetAccount.number}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Monto:</span>
+          <span class="font-bold text-white">${formatCOP(amount)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Nuevo saldo origen:</span>
+          <span class="font-semibold text-[#E8FF00]">${formatCOP(balanceAfter)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Fecha:</span>
+          <span>${new Date(date).toLocaleString("es-CO")}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  const recentList = document.getElementById("recent-operations-list");
+  if (recentList) {
+    if (recentList.querySelector("p")) {
+      recentList.innerHTML = "";
+    }
+    const item = document.createElement("div");
+    item.className =
+      "flex items-center justify-between py-3 first:pt-0 last:pb-0 animate__animated animate__fadeInDown";
+    item.innerHTML = `
+      <div class="flex items-center gap-4">
+        <div class="lulo-badge lulo-badge--lime">
+          <i data-lucide="send" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-[16px] font-semibold">Transferencia a tercero</p>
+          <p class="text-[14px]" style="color: #CBD5E1;">${description} • A cuenta ${targetAccount.number}</p>
+        </div>
+      </div>
+      <div class="text-right">
+        <p class="text-[16px] font-semibold text-white">- ${formatCOP(amount)}</p>
+        <p class="text-[14px]" style="color: #CBD5E1;">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
+      </div>
+    `;
+    recentList.prepend(item);
+  }
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+}
+
+const thirdTransferForm = document.getElementById("form-transfer-third");
+
+thirdTransferForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const originAccountId = document.getElementById("third-from-account").value;
+  const targetNumber = document.getElementById("third-target-number").value.trim();
+  const rawAmount = document.getElementById("third-amount").value.trim();
+  const rawDescription = document.getElementById("third-description").value.trim();
+
+  if (!originAccountId) {
+    showError("Debes seleccionar una cuenta origen.");
+    return;
+  }
+
+  if (!targetNumber) {
+    showError("Ingresa el número de cuenta destino.");
+    return;
+  }
+
+  const amount = Number(rawAmount);
+  if (!rawAmount || !Number.isFinite(amount) || amount <= 0) {
+    showError("Ingresa un monto válido mayor a $0.");
+    return;
+  }
+
+  const description = rawDescription || "Transferencia a tercero";
+
+  try {
+    const [originAccount, targetAccount] = await Promise.all([
+      getAccountById(originAccountId),
+      getAccountByNumber(targetNumber),
+    ]);
+
+    if (!targetAccount) {
+      showError("La cuenta destino no existe en Lulo Bank.");
+      return;
+    }
+
+    if (String(targetAccount.userId) === String(originAccount.userId)) {
+      showError("Esa cuenta es tuya. Usa la opción 'Entre mis cuentas' para transferirte.");
+      return;
+    }
+
+    if (originAccount.status !== "active") {
+      showError("Tu cuenta origen está bloqueada y no permite transferencias.");
+      return;
+    }
+
+    if (targetAccount.status !== "active") {
+      showError("La cuenta destino está bloqueada y no puede recibir transferencias.");
+      return;
+    }
+
+    const originBalance = Number(originAccount.balance);
+    if (amount > originBalance) {
+      showError(`Saldo insuficiente. Tu saldo disponible es ${formatCOP(originBalance)}.`);
+      return;
+    }
+
+    const confirmed = await confirmThirdTransfer(originAccount, targetAccount, amount, description);
+    if (!confirmed) return;
+
+    const newOriginBalance = originBalance - amount;
+    const newTargetBalance = Number(targetAccount.balance) + amount;
+    const now = new Date().toISOString();
+
+    await Promise.all([
+      updateAccount(originAccount.id, { balance: newOriginBalance }),
+      updateAccount(targetAccount.id, { balance: newTargetBalance }),
+    ]);
+
+    await Promise.all([
+      createTransaction({
+        accountId: originAccount.id,
+        type: "transfer",
+        amount,
+        description,
+        targetAccount: targetAccount.number,
+        balanceAfter: newOriginBalance,
+        date: now,
+      }),
+      createTransaction({
+        accountId: targetAccount.id,
+        type: "deposit",
+        amount,
+        description: `Transferencia recibida de ${originAccount.number}`,
+        targetAccount: originAccount.number,
+        balanceAfter: newTargetBalance,
+        date: now,
+      }),
+    ]);
+
+    await loadUserAccounts();
+    renderThirdTransferResult({
+      originAccount,
+      targetAccount,
+      amount,
+      description,
+      balanceAfter: newOriginBalance,
+      date: now,
+    });
+    thirdTransferForm.reset();
   } catch (error) {
     showError(error.message || "Ocurrió un error al procesar la transferencia.");
   }
