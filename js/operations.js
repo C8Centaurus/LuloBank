@@ -13,7 +13,6 @@ function getActiveUser() {
   if (stored) {
     return JSON.parse(stored);
   }
-  // Usuario de prueba del db.json (Laura Gómez, id: 1) mientras espero el auth.js
   return { id: 1, name: "Laura Gómez" };
 }
 
@@ -37,13 +36,31 @@ function showError(message) {
   });
 }
 
-async function confirmDeposit(account, amount, description) {
+// --- 3. CONFIRMACIÓN UNIFICADA (BANK-29) ---
+async function confirmOperation({
+  title,
+  originLabel,
+  originNumber,
+  targetLabel,
+  targetNumber,
+  description,
+  amount,
+}) {
+  const originHtml = originNumber
+    ? `<p style="color: #E2E8F0;" class="text-sm mt-1">${originLabel || "Cuenta origen"}: <strong style="color: #FFFFFF;">${originNumber}</strong></p>`
+    : "";
+
+  const targetHtml = targetNumber
+    ? `<p style="color: #E2E8F0;" class="text-sm mt-1">${targetLabel || "Cuenta destino"}: <strong style="color: #FFFFFF;">${targetNumber}</strong></p>`
+    : "";
+
   const result = await Swal.fire({
-    title: "Confirmar depósito",
+    title,
     html: `
-      <p class="text-[#A0AEC0] text-sm">Cuenta destino: <strong class="text-white">${account.number}</strong></p>
-      <p class="text-[#A0AEC0] text-sm mt-1">Concepto: <span class="text-white">${description}</span></p>
-      <p class="text-[#E8FF00] text-2xl font-bold mt-3">${formatCOP(amount)}</p>
+      ${originHtml}
+      ${targetHtml}
+      <p style="color: #E2E8F0;" class="text-sm mt-1">Concepto: <span style="color: #FFFFFF;">${description}</span></p>
+      <p style="color: #E8FF00;" class="text-2xl font-bold mt-3">${formatCOP(amount)}</p>
     `,
     icon: "question",
     showCancelButton: true,
@@ -58,10 +75,11 @@ async function confirmDeposit(account, amount, description) {
       cancelButton: "!text-[#E2E8F0]",
     },
   });
+
   return result.isConfirmed;
 }
 
-// --- 3. CARGAR CUENTAS DEL USUARIO EN LOS SELECTS ---
+// --- 4. CARGAR CUENTAS DEL USUARIO EN LOS SELECTS ---
 async function loadUserAccounts() {
   const user = getActiveUser();
   const accounts = await getAccountsByUser(user.id);
@@ -81,34 +99,67 @@ async function loadUserAccounts() {
   });
 }
 
-// --- 4. PINTAR COMPROBANTE Y MOVIMIENTO RECIENTE EN PANTALLA ---
-function renderDepositResult({ account, amount, description, balanceAfter, date }) {
+// --- 5. COMPROBANTE Y MOVIMIENTOS RECIENTES UNIFICADOS (BANK-29) ---
+function renderOperationResult({
+  reference,
+  typeLabel,
+  icon,
+  sign,
+  originNumber,
+  targetNumber,
+  subtitleAccount,
+  description,
+  amount,
+  balanceAfter,
+  date,
+}) {
   const receiptWrapper = document.getElementById("receipt-wrapper");
   const receiptContainer = document.getElementById("receipt-container");
 
   if (receiptWrapper && receiptContainer) {
     receiptWrapper.classList.remove("hidden");
+
+    const originRow = originNumber
+      ? `<div class="flex justify-between">
+           <span style="color: #CBD5E1;">Cuenta origen:</span>
+           <span class="font-medium text-white">${originNumber}</span>
+         </div>`
+      : "";
+
+    const targetRow = targetNumber
+      ? `<div class="flex justify-between">
+           <span style="color: #CBD5E1;">Cuenta destino:</span>
+           <span class="font-medium text-white">${targetNumber}</span>
+         </div>`
+      : "";
+
     receiptContainer.innerHTML = `
       <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
-        <div class="flex justify-between">
-          <span class="text-[#A0AEC0]">Tipo:</span>
-          <span class="font-semibold text-[#E8FF00]">Depósito</span>
+        <div class="flex justify-between pb-2 border-b border-white/10">
+          <span style="color: #CBD5E1;">Estado:</span>
+          <span class="font-semibold text-[#22C55E]">Exitosa • Ref #${reference}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-[#A0AEC0]">Cuenta destino:</span>
-          <span class="font-medium">${account.number}</span>
+          <span style="color: #CBD5E1;">Tipo:</span>
+          <span class="font-semibold text-[#E8FF00]">${typeLabel}</span>
+        </div>
+        ${originRow}
+        ${targetRow}
+        <div class="flex justify-between">
+          <span style="color: #CBD5E1;">Concepto:</span>
+          <span class="font-medium text-white">${description}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-[#A0AEC0]">Monto:</span>
+          <span style="color: #CBD5E1;">Monto:</span>
           <span class="font-bold text-white">${formatCOP(amount)}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-[#A0AEC0]">Nuevo saldo:</span>
-          <span class="font-semibold text-[#22C55E]">${formatCOP(balanceAfter)}</span>
+          <span style="color: #CBD5E1;">Nuevo saldo:</span>
+          <span class="font-semibold text-[#E8FF00]">${formatCOP(balanceAfter)}</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-[#A0AEC0]">Fecha:</span>
-          <span>${new Date(date).toLocaleString("es-CO")}</span>
+          <span style="color: #CBD5E1;">Fecha:</span>
+          <span class="text-white">${new Date(date).toLocaleString("es-CO")}</span>
         </div>
       </div>
     `;
@@ -119,22 +170,27 @@ function renderDepositResult({ account, amount, description, balanceAfter, date 
     if (recentList.querySelector("p")) {
       recentList.innerHTML = "";
     }
+
+    const isPositive = sign === "+";
+    const amountColor = isPositive ? "text-[#E8FF00]" : "text-white";
+    const badgeClass = isPositive ? "lulo-badge--lavender" : "lulo-badge--lime";
+
     const item = document.createElement("div");
     item.className =
       "flex items-center justify-between py-3 first:pt-0 last:pb-0 animate__animated animate__fadeInDown";
     item.innerHTML = `
       <div class="flex items-center gap-4">
-        <div class="lulo-badge lulo-badge--lavender">
-          <i data-lucide="arrow-down" class="w-5 h-5"></i>
+        <div class="lulo-badge ${badgeClass}">
+          <i data-lucide="${icon}" class="w-5 h-5"></i>
         </div>
         <div>
-          <p class="text-[16px] font-semibold">Depósito</p>
-          <p class="text-[14px] text-[#A0AEC0]">${description} • Cuenta ${account.number}</p>
+          <p class="text-[16px] font-semibold text-white">${typeLabel}</p>
+          <p class="text-[14px]" style="color: #CBD5E1;">${description} • ${subtitleAccount}</p>
         </div>
       </div>
       <div class="text-right">
-        <p class="text-[16px] font-semibold text-[#E8FF00]">+ ${formatCOP(amount)}</p>
-        <p class="text-[14px] text-[#A0AEC0]">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
+        <p class="text-[16px] font-semibold ${amountColor}">${sign} ${formatCOP(amount)}</p>
+        <p class="text-[14px]" style="color: #CBD5E1;">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
       </div>
     `;
     recentList.prepend(item);
@@ -145,7 +201,7 @@ function renderDepositResult({ account, amount, description, balanceAfter, date 
   }
 }
 
-// --- 5. MANEJADOR DEL FORMULARIO DE DEPÓSITO (BANK-25) ---
+// --- 6. DEPÓSITOS (BANK-25) ---
 const depositForm = document.getElementById("form-deposit");
 
 depositForm?.addEventListener("submit", async (e) => {
@@ -155,7 +211,6 @@ depositForm?.addEventListener("submit", async (e) => {
   const rawAmount = document.getElementById("deposit-amount").value.trim();
   const rawDescription = document.getElementById("deposit-description").value.trim();
 
-  // Validaciones de rúbrica
   if (!accountId) {
     showError("Debes seleccionar una cuenta destino.");
     return;
@@ -170,7 +225,6 @@ depositForm?.addEventListener("submit", async (e) => {
   const description = rawDescription || "Depósito a cuenta";
 
   try {
-    // Consultar el estado actual de la cuenta en el servidor
     const account = await getAccountById(accountId);
 
     if (account.status !== "active") {
@@ -178,18 +232,21 @@ depositForm?.addEventListener("submit", async (e) => {
       return;
     }
 
-    // Confirmación con SweetAlert2 antes de ejecutar
-    const confirmed = await confirmDeposit(account, amount, description);
+    const confirmed = await confirmOperation({
+      title: "Confirmar depósito",
+      targetLabel: "Cuenta destino",
+      targetNumber: account.number,
+      description,
+      amount,
+    });
     if (!confirmed) return;
 
     const newBalance = Number(account.balance) + amount;
     const now = new Date().toISOString();
 
-    // 1. Actualizar saldo en JSON Server
     await updateAccount(account.id, { balance: newBalance });
 
-    // 2. Registrar movimiento en transactions
-    await createTransaction({
+    const createdTx = await createTransaction({
       accountId: account.id,
       type: "deposit",
       amount,
@@ -199,12 +256,16 @@ depositForm?.addEventListener("submit", async (e) => {
       date: now,
     });
 
-    // 3. Actualizar interfaz sin recargar
     await loadUserAccounts();
-    renderDepositResult({
-      account,
-      amount,
+    renderOperationResult({
+      reference: createdTx?.id || Date.now().toString(36).toUpperCase(),
+      typeLabel: "Depósito",
+      icon: "arrow-down",
+      sign: "+",
+      targetNumber: account.number,
+      subtitleAccount: `Cuenta ${account.number}`,
       description,
+      amount,
       balanceAfter: newBalance,
       date: now,
     });
@@ -214,138 +275,7 @@ depositForm?.addEventListener("submit", async (e) => {
   }
 });
 
-// ------------------------------------------------------- 6. NAVEGACIÓN DE PESTAÑAS Y MENÚ MÓVIL ---
-function setupNavigation() {
-  const tabButtons = document.querySelectorAll("[data-op-tab]");
-  const triggerButtons = document.querySelectorAll("[data-op-trigger]");
-  const opPanels = document.querySelectorAll("[data-op-panel]");
-
-  function switchTab(targetTab) {
-    tabButtons.forEach((btn) => {
-      const isActive = btn.dataset.opTab === targetTab;
-      btn.classList.toggle("bg-[#E8FF00]", isActive);
-      btn.classList.toggle("text-[#141824]", isActive);
-      btn.classList.toggle("text-[#A0AEC0]", !isActive);
-      btn.setAttribute("aria-selected", String(isActive));
-    });
-    opPanels.forEach((panel) => {
-      panel.classList.toggle("hidden", panel.dataset.opPanel !== targetTab);
-    });
-  }
-
-  tabButtons.forEach((btn) =>
-    btn.addEventListener("click", () => switchTab(btn.dataset.opTab))
-  );
-  triggerButtons.forEach((btn) =>
-    btn.addEventListener("click", () => switchTab(btn.dataset.opTrigger))
-  );
-
-  const mobileMenuBtn = document.getElementById("mobile-menu-btn");
-  const sidebarNav = document.getElementById("sidebar-nav");
-  mobileMenuBtn?.addEventListener("click", () => {
-    sidebarNav?.classList.toggle("hidden");
-    sidebarNav?.classList.toggle("flex");
-  });
-}
-
-// --- INICIALIZACIÓN ---
-document.addEventListener("DOMContentLoaded", async () => {
-  if (window.lucide) window.lucide.createIcons();
-  setupNavigation();
-  try {
-    await loadUserAccounts();
-  } catch (error) {
-    showError("No se pudieron cargar tus cuentas. Verifica que JSON Server esté encendido.");
-  }
-});
-// ------------------------------------------------------------------------------------------ Implementacion de Retiros ---
-async function confirmWithdrawal(account, amount, description) {
-  const result = await Swal.fire({
-    title: "Confirmar retiro",
-    html: `
-      <p style="color: #E2E8F0;" class="text-sm">Cuenta origen: <strong style="color: #FFFFFF;">${account.number}</strong></p>
-      <p style="color: #E2E8F0;" class="text-sm mt-1">Concepto: <span style="color: #FFFFFF;">${description}</span></p>
-      <p style="color: #E8FF00;" class="text-2xl font-bold mt-3">${formatCOP(amount)}</p>
-    `,
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonText: "Confirmar",
-    cancelButtonText: "Cancelar",
-    confirmButtonColor: "#E8FF00",
-    cancelButtonColor: "#303952",
-    background: "#202538",
-    color: "#FFFFFF",
-    customClass: {
-      confirmButton: "!text-[#141824] font-semibold",
-      cancelButton: "!text-[#E2E8F0]",
-    },
-  });
-  return result.isConfirmed;
-}
-
-function renderWithdrawalResult({ account, amount, description, balanceAfter, date }) {
-  const receiptWrapper = document.getElementById("receipt-wrapper");
-  const receiptContainer = document.getElementById("receipt-container");
-
-  if (receiptWrapper && receiptContainer) {
-    receiptWrapper.classList.remove("hidden");
-    receiptContainer.innerHTML = `
-      <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Tipo:</span>
-          <span class="font-semibold text-[#E8FF00]">Retiro</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Cuenta origen:</span>
-          <span class="font-medium">${account.number}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Monto:</span>
-          <span class="font-bold text-white">${formatCOP(amount)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Nuevo saldo:</span>
-          <span class="font-semibold text-[#E8FF00]">${formatCOP(balanceAfter)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Fecha:</span>
-          <span>${new Date(date).toLocaleString("es-CO")}</span>
-        </div>
-      </div>
-    `;
-  }
-
-  const recentList = document.getElementById("recent-operations-list");
-  if (recentList) {
-    if (recentList.querySelector("p")) {
-      recentList.innerHTML = "";
-    }
-    const item = document.createElement("div");
-    item.className =
-      "flex items-center justify-between py-3 first:pt-0 last:pb-0 animate__animated animate__fadeInDown";
-    item.innerHTML = `
-      <div class="flex items-center gap-4">
-        <div class="lulo-badge lulo-badge--lavender">
-          <i data-lucide="arrow-up" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <p class="text-[16px] font-semibold">Retiro</p>
-          <p class="text-[14px]" style="color: #CBD5E1;">${description} • Cuenta ${account.number}</p>
-        </div>
-      </div>
-      <div class="text-right">
-        <p class="text-[16px] font-semibold text-white">- ${formatCOP(amount)}</p>
-        <p class="text-[14px]" style="color: #CBD5E1;">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
-      </div>
-    `;
-    recentList.prepend(item);
-  }
-
-  if (window.lucide) {
-    window.lucide.createIcons();
-  }
-}
-
+// --- 7. RETIROS (BANK-26) ---
 const withdrawForm = document.getElementById("form-withdraw");
 
 withdrawForm?.addEventListener("submit", async (e) => {
@@ -382,7 +312,13 @@ withdrawForm?.addEventListener("submit", async (e) => {
       return;
     }
 
-    const confirmed = await confirmWithdrawal(account, amount, description);
+    const confirmed = await confirmOperation({
+      title: "Confirmar retiro",
+      originLabel: "Cuenta origen",
+      originNumber: account.number,
+      description,
+      amount,
+    });
     if (!confirmed) return;
 
     const newBalance = currentBalance - amount;
@@ -390,7 +326,7 @@ withdrawForm?.addEventListener("submit", async (e) => {
 
     await updateAccount(account.id, { balance: newBalance });
 
-    await createTransaction({
+    const createdTx = await createTransaction({
       accountId: account.id,
       type: "withdrawal",
       amount,
@@ -401,10 +337,15 @@ withdrawForm?.addEventListener("submit", async (e) => {
     });
 
     await loadUserAccounts();
-    renderWithdrawalResult({
-      account,
-      amount,
+    renderOperationResult({
+      reference: createdTx?.id || Date.now().toString(36).toUpperCase(),
+      typeLabel: "Retiro",
+      icon: "arrow-up",
+      sign: "-",
+      originNumber: account.number,
+      subtitleAccount: `Cuenta ${account.number}`,
       description,
+      amount,
       balanceAfter: newBalance,
       date: now,
     });
@@ -414,100 +355,7 @@ withdrawForm?.addEventListener("submit", async (e) => {
   }
 });
 
-// -------------------------------------------------------------------------------------- Implementacion de transferencias ---
-
-async function confirmOwnTransfer(originAccount, targetAccount, amount, description) {
-  const result = await Swal.fire({
-    title: "Confirmar transferencia",
-    html: `
-      <p style="color: #E2E8F0;" class="text-sm">Desde: <strong style="color: #FFFFFF;">${originAccount.number}</strong></p>
-      <p style="color: #E2E8F0;" class="text-sm mt-1">Hacia: <strong style="color: #FFFFFF;">${targetAccount.number}</strong></p>
-      <p style="color: #E2E8F0;" class="text-sm mt-1">Concepto: <span style="color: #FFFFFF;">${description}</span></p>
-      <p style="color: #E8FF00;" class="text-2xl font-bold mt-3">${formatCOP(amount)}</p>
-    `,
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonText: "Confirmar",
-    cancelButtonText: "Cancelar",
-    confirmButtonColor: "#E8FF00",
-    cancelButtonColor: "#303952",
-    background: "#202538",
-    color: "#FFFFFF",
-    customClass: {
-      confirmButton: "!text-[#141824] font-semibold",
-      cancelButton: "!text-[#E2E8F0]",
-    },
-  });
-  return result.isConfirmed;
-}
-
-function renderOwnTransferResult({ originAccount, targetAccount, amount, description, balanceAfter, date }) {
-  const receiptWrapper = document.getElementById("receipt-wrapper");
-  const receiptContainer = document.getElementById("receipt-container");
-
-  if (receiptWrapper && receiptContainer) {
-    receiptWrapper.classList.remove("hidden");
-    receiptContainer.innerHTML = `
-      <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Tipo:</span>
-          <span class="font-semibold text-[#E8FF00]">Transferencia entre cuentas</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Cuenta origen:</span>
-          <span class="font-medium">${originAccount.number}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Cuenta destino:</span>
-          <span class="font-medium">${targetAccount.number}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Monto:</span>
-          <span class="font-bold text-white">${formatCOP(amount)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Nuevo saldo origen:</span>
-          <span class="font-semibold text-[#E8FF00]">${formatCOP(balanceAfter)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Fecha:</span>
-          <span>${new Date(date).toLocaleString("es-CO")}</span>
-        </div>
-      </div>
-    `;
-  }
-
-  const recentList = document.getElementById("recent-operations-list");
-  if (recentList) {
-    if (recentList.querySelector("p")) {
-      recentList.innerHTML = "";
-    }
-    const item = document.createElement("div");
-    item.className =
-      "flex items-center justify-between py-3 first:pt-0 last:pb-0 animate__animated animate__fadeInDown";
-    item.innerHTML = `
-      <div class="flex items-center gap-4">
-        <div class="lulo-badge lulo-badge--lime">
-          <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <p class="text-[16px] font-semibold">Transferencia</p>
-          <p class="text-[14px]" style="color: #CBD5E1;">${description} • A cuenta ${targetAccount.number}</p>
-        </div>
-      </div>
-      <div class="text-right">
-        <p class="text-[16px] font-semibold text-white">- ${formatCOP(amount)}</p>
-        <p class="text-[14px]" style="color: #CBD5E1;">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
-      </div>
-    `;
-    recentList.prepend(item);
-  }
-
-  if (window.lucide) {
-    window.lucide.createIcons();
-  }
-}
-
+// --- 8. TRANSFERENCIAS ENTRE CUENTAS PROPIAS (BANK-27) ---
 const ownTransferForm = document.getElementById("form-transfer-own");
 
 ownTransferForm?.addEventListener("submit", async (e) => {
@@ -568,7 +416,15 @@ ownTransferForm?.addEventListener("submit", async (e) => {
       return;
     }
 
-    const confirmed = await confirmOwnTransfer(originAccount, targetAccount, amount, description);
+    const confirmed = await confirmOperation({
+      title: "Confirmar transferencia",
+      originLabel: "Desde",
+      originNumber: originAccount.number,
+      targetLabel: "Hacia",
+      targetNumber: targetAccount.number,
+      description,
+      amount,
+    });
     if (!confirmed) return;
 
     const newOriginBalance = originBalance - amount;
@@ -580,7 +436,7 @@ ownTransferForm?.addEventListener("submit", async (e) => {
       updateAccount(targetAccount.id, { balance: newTargetBalance }),
     ]);
 
-    await Promise.all([
+    const [createdOriginTx] = await Promise.all([
       createTransaction({
         accountId: originAccount.id,
         type: "transfer",
@@ -602,11 +458,16 @@ ownTransferForm?.addEventListener("submit", async (e) => {
     ]);
 
     await loadUserAccounts();
-    renderOwnTransferResult({
-      originAccount,
-      targetAccount,
-      amount,
+    renderOperationResult({
+      reference: createdOriginTx?.id || Date.now().toString(36).toUpperCase(),
+      typeLabel: "Transferencia entre cuentas",
+      icon: "arrow-up-right",
+      sign: "-",
+      originNumber: originAccount.number,
+      targetNumber: targetAccount.number,
+      subtitleAccount: `A cuenta ${targetAccount.number}`,
       description,
+      amount,
       balanceAfter: newOriginBalance,
       date: now,
     });
@@ -616,100 +477,7 @@ ownTransferForm?.addEventListener("submit", async (e) => {
   }
 });
 
-// -------------------------------------------------------------------------------------- Implementacion de transferencias a terceros---
-
-async function confirmThirdTransfer(originAccount, targetAccount, amount, description) {
-  const result = await Swal.fire({
-    title: "Confirmar transferencia a tercero",
-    html: `
-      <p style="color: #E2E8F0;" class="text-sm">Desde: <strong style="color: #FFFFFF;">${originAccount.number}</strong></p>
-      <p style="color: #E2E8F0;" class="text-sm mt-1">Cuenta destino: <strong style="color: #FFFFFF;">${targetAccount.number}</strong></p>
-      <p style="color: #E2E8F0;" class="text-sm mt-1">Concepto: <span style="color: #FFFFFF;">${description}</span></p>
-      <p style="color: #E8FF00;" class="text-2xl font-bold mt-3">${formatCOP(amount)}</p>
-    `,
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonText: "Confirmar",
-    cancelButtonText: "Cancelar",
-    confirmButtonColor: "#E8FF00",
-    cancelButtonColor: "#303952",
-    background: "#202538",
-    color: "#FFFFFF",
-    customClass: {
-      confirmButton: "!text-[#141824] font-semibold",
-      cancelButton: "!text-[#E2E8F0]",
-    },
-  });
-  return result.isConfirmed;
-}
-
-function renderThirdTransferResult({ originAccount, targetAccount, amount, description, balanceAfter, date }) {
-  const receiptWrapper = document.getElementById("receipt-wrapper");
-  const receiptContainer = document.getElementById("receipt-container");
-
-  if (receiptWrapper && receiptContainer) {
-    receiptWrapper.classList.remove("hidden");
-    receiptContainer.innerHTML = `
-      <div class="space-y-2 text-[14px] animate__animated animate__fadeIn">
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Tipo:</span>
-          <span class="font-semibold text-[#E8FF00]">Transferencia a tercero</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Cuenta origen:</span>
-          <span class="font-medium">${originAccount.number}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Cuenta destino:</span>
-          <span class="font-medium">${targetAccount.number}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Monto:</span>
-          <span class="font-bold text-white">${formatCOP(amount)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Nuevo saldo origen:</span>
-          <span class="font-semibold text-[#E8FF00]">${formatCOP(balanceAfter)}</span>
-        </div>
-        <div class="flex justify-between">
-          <span style="color: #CBD5E1;">Fecha:</span>
-          <span>${new Date(date).toLocaleString("es-CO")}</span>
-        </div>
-      </div>
-    `;
-  }
-
-  const recentList = document.getElementById("recent-operations-list");
-  if (recentList) {
-    if (recentList.querySelector("p")) {
-      recentList.innerHTML = "";
-    }
-    const item = document.createElement("div");
-    item.className =
-      "flex items-center justify-between py-3 first:pt-0 last:pb-0 animate__animated animate__fadeInDown";
-    item.innerHTML = `
-      <div class="flex items-center gap-4">
-        <div class="lulo-badge lulo-badge--lime">
-          <i data-lucide="send" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <p class="text-[16px] font-semibold">Transferencia a tercero</p>
-          <p class="text-[14px]" style="color: #CBD5E1;">${description} • A cuenta ${targetAccount.number}</p>
-        </div>
-      </div>
-      <div class="text-right">
-        <p class="text-[16px] font-semibold text-white">- ${formatCOP(amount)}</p>
-        <p class="text-[14px]" style="color: #CBD5E1;">${new Date(date).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}</p>
-      </div>
-    `;
-    recentList.prepend(item);
-  }
-
-  if (window.lucide) {
-    window.lucide.createIcons();
-  }
-}
-
+// --- 9. TRANSFERENCIAS A TERCEROS (BANK-28) ---
 const thirdTransferForm = document.getElementById("form-transfer-third");
 
 thirdTransferForm?.addEventListener("submit", async (e) => {
@@ -770,7 +538,15 @@ thirdTransferForm?.addEventListener("submit", async (e) => {
       return;
     }
 
-    const confirmed = await confirmThirdTransfer(originAccount, targetAccount, amount, description);
+    const confirmed = await confirmOperation({
+      title: "Confirmar transferencia a tercero",
+      originLabel: "Desde",
+      originNumber: originAccount.number,
+      targetLabel: "Cuenta destino",
+      targetNumber: targetAccount.number,
+      description,
+      amount,
+    });
     if (!confirmed) return;
 
     const newOriginBalance = originBalance - amount;
@@ -782,7 +558,7 @@ thirdTransferForm?.addEventListener("submit", async (e) => {
       updateAccount(targetAccount.id, { balance: newTargetBalance }),
     ]);
 
-    await Promise.all([
+    const [createdOriginTx] = await Promise.all([
       createTransaction({
         accountId: originAccount.id,
         type: "transfer",
@@ -804,16 +580,66 @@ thirdTransferForm?.addEventListener("submit", async (e) => {
     ]);
 
     await loadUserAccounts();
-    renderThirdTransferResult({
-      originAccount,
-      targetAccount,
-      amount,
+    renderOperationResult({
+      reference: createdOriginTx?.id || Date.now().toString(36).toUpperCase(),
+      typeLabel: "Transferencia a tercero",
+      icon: "send",
+      sign: "-",
+      originNumber: originAccount.number,
+      targetNumber: targetAccount.number,
+      subtitleAccount: `A cuenta ${targetAccount.number}`,
       description,
+      amount,
       balanceAfter: newOriginBalance,
       date: now,
     });
     thirdTransferForm.reset();
   } catch (error) {
     showError(error.message || "Ocurrió un error al procesar la transferencia.");
+  }
+});
+
+// --- 10. NAVEGACIÓN DE PESTAÑAS Y MENÚ MÓVIL ---
+function setupNavigation() {
+  const tabButtons = document.querySelectorAll("[data-op-tab]");
+  const triggerButtons = document.querySelectorAll("[data-op-trigger]");
+  const opPanels = document.querySelectorAll("[data-op-panel]");
+
+  function switchTab(targetTab) {
+    tabButtons.forEach((btn) => {
+      const isActive = btn.dataset.opTab === targetTab;
+      btn.classList.toggle("bg-[#E8FF00]", isActive);
+      btn.classList.toggle("text-[#141824]", isActive);
+      btn.classList.toggle("text-[#A0AEC0]", !isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+    opPanels.forEach((panel) => {
+      panel.classList.toggle("hidden", panel.dataset.opPanel !== targetTab);
+    });
+  }
+
+  tabButtons.forEach((btn) =>
+    btn.addEventListener("click", () => switchTab(btn.dataset.opTab))
+  );
+  triggerButtons.forEach((btn) =>
+    btn.addEventListener("click", () => switchTab(btn.dataset.opTrigger))
+  );
+
+  const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+  const sidebarNav = document.getElementById("sidebar-nav");
+  mobileMenuBtn?.addEventListener("click", () => {
+    sidebarNav?.classList.toggle("hidden");
+    sidebarNav?.classList.toggle("flex");
+  });
+}
+
+// --- 11. INICIALIZACIÓN ---
+document.addEventListener("DOMContentLoaded", async () => {
+  if (window.lucide) window.lucide.createIcons();
+  setupNavigation();
+  try {
+    await loadUserAccounts();
+  } catch (error) {
+    showError("No se pudieron cargar tus cuentas. Verifica que JSON Server esté encendido.");
   }
 });
