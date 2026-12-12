@@ -130,3 +130,29 @@ export function validarPerfil(datos) {
 
   return { ok: true, mensaje: "" };
 }
+
+// Revisa el formulario de cambio de contraseña.
+// Que la contraseña actual sea la correcta se revisa en profile.js, preguntándole al servidor.
+export function validarCambioContrasena(datos) {
+  if (datos.currentPassword === "" || datos.newPassword === "" || datos.confirmNewPassword === "") {
+    return { ok: false, mensaje: "Todos los campos son obligatorios." };
+  }
+
+  if (
+    datos.newPassword.length < 8 ||
+    !/[A-Za-z]/.test(datos.newPassword) ||
+    !/[0-9]/.test(datos.newPassword)
+  ) {
+    return { ok: false, mensaje: "La nueva contraseña debe tener mínimo 8 caracteres, con letras y números." };
+  }
+
+  if (datos.newPassword !== datos.confirmNewPassword) {
+    return { ok: false, mensaje: "Las contraseñas nuevas no coinciden." };
+  }
+
+  if (datos.newPassword === datos.currentPassword) {
+    return { ok: false, mensaje: "La nueva contraseña debe ser diferente a la actual." };
+  }
+
+  return { ok: true, mensaje: "" };
+}
