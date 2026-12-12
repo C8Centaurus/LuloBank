@@ -1,8 +1,8 @@
-// Página de perfil: muestra los datos del usuario que inició sesión y deja editarlos.
+// Página de perfil: muestra los datos del usuario, deja editarlos y cambiar la contraseña.
 import { getSession, updateSessionName } from "./auth.js";
 import { getUserByEmail, getUserById, updateUser } from "./api.js";
 import { mostrarAlerta } from "./ui.js";
-import { validarPerfil } from "./validators.js";
+import { validarCambioContrasena, validarPerfil } from "./validators.js";
 
 // Aquí se guardan los datos del usuario tal como están en el servidor
 let usuarioActual = null;
@@ -115,8 +115,51 @@ formDatos.addEventListener("submit", async (event) => {
   }
 });
 
-// Por ahora este formulario no guarda nada.
-// BANK-39 completa el cambio de contraseña.
-document.querySelector("#password-form").addEventListener("submit", (event) => {
-  event.preventDefault();
+// --- Cambiar contraseña ---
+const formClave = document.querySelector("#password-form");
+const mensajeClave = document.querySelector("#password-message");
+const botonClave = formClave.querySelector("button[type='submit']");
+
+formClave.addEventListener("submit", async (event) => {
+  event.preventDefault(); // evita que la página se recargue
+  mensajeClave.textContent = "";
+
+  // Si los datos no cargaron (por ejemplo, el servidor estaba apagado), no hay nada que cambiar
+  if (usuarioActual === null) {
+    await mostrarAlerta("error", "No pudimos guardar", "Recarga la página e inténtalo de nuevo.");
+    return;
+  }
+
+  // 1. Leer lo que escribió la persona (en las contraseñas no se quitan espacios)
+  const datos = {
+    currentPassword: document.querySelector("#currentPassword").value,
+    newPassword: document.querySelector("#newPassword").value,
+    confirmNewPassword: document.querySelector("#confirmNewPassword").value,
+  };
+
+  // 2. Validar los datos (las reglas están en validators.js)
+  const resultado = validarCambioContrasena(datos);
+  if (!resultado.ok) {
+    mensajeClave.textContent = resultado.mensaje;
+    return;
+  }
+
+  // 3. Revisar la contraseña actual y guardar la nueva
+  botonClave.disabled = true; // evita guardar dos veces si dan doble clic
+  try {
+    // Se pide el usuario otra vez al servidor para comparar con la contraseña que tiene guardada ahora
+    const usuario = await getUserById(usuarioActual.id);
+    if (usuario.password !== datos.currentPassword) {
+      await mostrarAlerta("error", "Contraseña incorrecta", "La contraseña actual que escribiste no es correcta.");
+      return;
+    }
+
+    usuarioActual = await updateUser(usuarioActual.id, { password: datos.newPassword });
+    formClave.reset(); // vacía los tres campos
+    await mostrarAlerta("success", "Contraseña actualizada", "La próxima vez inicia sesión con tu nueva contraseña.");
+  } catch (error) {
+    await mostrarAlerta("error", "Algo salió mal", error.message);
+  } finally {
+    botonClave.disabled = false;
+  }
 });
