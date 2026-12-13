@@ -108,3 +108,25 @@ export function validarLogin(correo, contrasena) {
   }
   return { ok: true, mensaje: "" };
 }
+
+// Revisa el formulario de datos personales.
+// El documento y la fecha de nacimiento no se editan, por eso no se revisan aquí.
+export function validarPerfil(datos) {
+  if (datos.name === "" || datos.email === "" || datos.phone === "") {
+    return { ok: false, mensaje: "Todos los campos son obligatorios." };
+  }
+
+  if (datos.name.length < 3) {
+    return { ok: false, mensaje: "Escribe tu nombre completo." };
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) {
+    return { ok: false, mensaje: "Escribe un correo electrónico válido." };
+  }
+
+  if (!/^3[0-9]{9}$/.test(datos.phone)) {
+    return { ok: false, mensaje: "El celular debe tener 10 números y empezar por 3." };
+  }
+
+  return { ok: true, mensaje: "" };
+}

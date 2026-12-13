@@ -33,6 +33,16 @@ export function getSession() {
   }
 }
 
+// Cambia solo el nombre guardado en la sesión (se usa cuando la persona edita su perfil)
+export function updateSessionName(nombre) {
+  const sesion = getSession();
+  if (sesion === null) {
+    return;
+  }
+  sesion.name = nombre;
+  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+}
+
 // Se usa al inicio de las páginas internas: si no hay sesión, manda al login
 export function requireAuth() {
   const sesion = getSession();
