@@ -1,149 +1,230 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
+:root {
+  /* Paleta principal */
+  --color-lime: #E8FF00;
+  --color-lime-hover: #D4EB00;
+  --color-dark: #202538;
+  --color-sidebar: #181C2C;
+  --color-card: #303952;
+  --color-white: #FFFFFF;
+  --color-light: #F4F5F7;
+  --color-muted: #A0AEC0;
+
+  /* Colores pastel para badges y accesos rápidos */
+  --color-lavender: #EBD9FF;
+  --color-pastel-blue: #D9F1FC;
+  --color-peach: #FFE3D8;
+  --color-pastel-yellow: #FFF4B5;
+
+  /* Estados */
+  --color-success: #22C55E;
+  --color-error: #EF4444;
+
+  /* Tipografía, bordes y radios */
+  --font-main: 'Plus Jakarta Sans', Arial, sans-serif;
+  --radius-card: 16px;
+  --radius-input: 8px;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+}
+
 body {
-    font-family: "Plus Jakarta Sans", sans-serif;
-    background-color: var(--color-lulo-dark);
-    color: var(--color-lulo-white);
-    margin: 0;
-    min-height: 100vh;
+  font-family: var(--font-main);
+  background-color: var(--color-dark);
+  color: var(--color-white);
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
 button {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 a {
-    text-decoration: none;
+  text-decoration: none;
 }
 
-.btn-primary {
-    background-color: var(--color-lulo-green);
-    color: var(--color-lulo-dark);
-    padding: 12px 24px;
-    border: none;
-    border-radius: 12px;
-    font-weight: 700;
-    transition: 0.2s;
+/* Navegación lateral compartida */
+.lulo-sidebar {
+  background-color: var(--color-sidebar);
+  border-color: var(--border-subtle);
 }
 
-.btn-primary:hover {
-    background-color: #AED600;
+.lulo-nav-item {
+  color: var(--color-muted);
+  font-weight: 500;
+  border-radius: 12px;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.btn-secondary {
-    background-color: transparent;
-    color: var(--color-lulo-green);
-    border: 1px solid var(--color-lulo-green);
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: 600;
-    transition: 0.2s;
+.lulo-nav-item:hover {
+  color: var(--color-white);
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
-.btn-secondary:hover {
-    background-color: var(--color-lulo-green);
-    color: var(--color-lulo-dark);
+.lulo-nav-item--active,
+.lulo-nav-item[aria-current="page"] {
+  color: var(--color-lime);
+  background-color: rgba(232, 255, 0, 0.08);
+  font-weight: 600;
 }
 
+.lulo-nav-item--active svg,
+.lulo-nav-item[aria-current="page"] svg {
+  color: var(--color-lime);
+}
+
+/* Tarjetas y contenedores */
 .lulo-card {
-    background-color: var(--color-lulo-card);
-    border-radius: 20px;
-    padding: 24px;
+  background-color: var(--color-card);
+  border: 1px solid rgba(255, 255, 255, 0.05); /* más suave, o pon: border: none; */
+  border-radius: 20px;
+  padding: 24px;
 }
 
-.balance-card {
-    background-color: var(--color-lulo-card);
-    border-radius: 20px;
-    padding: 24px;
+.lulo-card--interactive {
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.balance-label {
-    color: var(--color-lulo-gray);
-    font-size: 14px;
+.lulo-card--interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(232, 255, 0, 0.45);
 }
 
-.balance-amount {
-    color: var(--color-lulo-white);
-    font-size: 32px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
+/* Badges de íconos */
+.lulo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #141824;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.lulo-card--interactive:hover .lulo-badge {
+  transform: scale(1.04);
+}
+
+.lulo-badge--lime {
+  background-color: var(--color-lime);
+}
+
+.lulo-badge--yellow {
+  background-color: var(--color-pastel-yellow);
+}
+
+.lulo-badge--lavender {
+  background-color: var(--color-lavender);
+}
+
+.lulo-badge--blue {
+  background-color: var(--color-pastel-blue);
+}
+
+.lulo-badge--peach {
+  background-color: var(--color-peach);
+}
+
+/* Campos y botones */
+.lulo-field {
+  background-color: var(--color-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  transition: border-color 0.2s ease;
+}
+
+.lulo-field:focus-within {
+  border-color: var(--color-lime);
 }
 
 .lulo-label {
-    display: block;
-    font-size: 14px;
-    font-weight: 500;
-    margin-bottom: 8px;
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
 }
 
 .lulo-input {
-    width: 100%;
-    box-sizing: border-box;
-    background-color: var(--color-lulo-card);
-    color: var(--color-lulo-white);
-    border: 1px solid #555555;
-    border-radius: 10px;
-    padding: 12px;
-    outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--color-card);
+  color: var(--color-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  padding: 12px;
+  outline: none;
 }
 
 .lulo-input:focus {
-    border-color: var(--color-lulo-green);
-    box-shadow: 0 0 0 2px #C4F00033;
+  border-color: var(--color-lime);
 }
 
 .lulo-input::placeholder {
-    color: var(--color-lulo-gray);
+  color: var(--color-muted);
 }
 
-.action-button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    background-color: transparent;
-    border: none;
-    color: var(--color-lulo-white);
-    font-size: 13px;
+.lulo-btn-primary {
+  background-color: var(--color-lime);
+  color: #141824;
+  font-weight: 700;
+  border-radius: 12px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-.action-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 55px;
-    height: 55px;
-    border-radius: 16px;
-    color: var(--color-lulo-dark);
-    transition: 0.2s;
+.lulo-btn-primary:hover {
+  background-color: var(--color-lime-hover);
 }
 
-.action-button:hover .action-icon {
-    transform: translateY(-3px);
+.lulo-btn-primary:active {
+  transform: scale(0.99);
 }
 
+.btn-secondary {
+  background-color: transparent;
+  color: var(--color-lime);
+  border: 1px solid var(--color-lime);
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-lime);
+  color: #141824;
+}
+
+/* Estados de movimientos */
 .status-success,
 .status-pending,
 .status-error {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .status-success {
-    background-color: #C8F2DC;
-    color: #166534;
+  background-color: #C8F2DC;
+  color: #166534;
 }
 
 .status-pending {
-    background-color: #FEF3C7;
-    color: #92400E;
+  background-color: #FEF3C7;
+  color: #92400E;
 }
 
 .status-error {
-    background-color: #FECACA;
-    color: #991B1B;
+  background-color: #FECACA;
+  color: #991B1B;
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
