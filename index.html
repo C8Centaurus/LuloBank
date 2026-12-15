@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <link rel="stylesheet" href="assets/css/auth.css">
 </head>
 
@@ -27,7 +28,7 @@
         <img class="mx-auto h-22 w-auto" src="./assets/images/logo-verde.png" alt="LuloBank">
         <h1 class="mt-6 text-center text-2xl font-semibold">Bienvenido</h1>
 
-        <form id="login-form" class="mt-8 space-y-5" onsubmit="event.preventDefault()">
+        <form id="login-form" class="mt-8 space-y-5" novalidate>
           <label class="block text-sm">
             Correo electrónico
             <input class="campo" type="email" id="email" name="email" autocomplete="email"
@@ -51,7 +52,7 @@
     </main>
   </div>
 
-  <script src="js/auth.js" defer></script>
+  <script type="module" src="js/login.js"></script>
 </body>
 
 </html>
