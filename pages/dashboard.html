@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="../assets/css/styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <title>Inicio | LuloBank</title>
+</head>
+
+<body class="antialiased min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sidebar / Navbar compartida -->
+    <aside
+        class="lulo-sidebar w-full lg:w-64 border-b lg:border-b-0 lg:border-r flex flex-col justify-between p-6 shrink-0">
+        <div>
+            <div class="flex items-center justify-between lg:mb-10">
+                <a href="dashboard.html" class="text-[#E8FF00] text-3xl font-extrabold tracking-tight">
+                    lulo.
+                </a>
+                <button id="menu-button" type="button" aria-label="Abrir menú" aria-expanded="false"
+                    aria-controls="navigation"
+                    class="lg:hidden p-2 rounded-lg text-[#A0AEC0] hover:text-white cursor-pointer">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <nav id="navigation" aria-label="Navegación principal"
+                class="lulo-nav hidden lg:flex flex-col gap-2 mt-6 lg:mt-0">
+                <a href="dashboard.html" aria-current="page"
+                    class="lulo-nav-item lulo-nav-item--active flex items-center gap-3.5 px-4 py-3 text-[16px]">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Inicio</span>
+                </a>
+
+                <a href="accounts.html"
+                    class="lulo-nav-item flex items-center gap-3.5 px-4 py-3 text-[16px]">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span>Cuentas</span>
+                </a>
+
+                <a href="operations.html"
+                    class="lulo-nav-item flex items-center gap-3.5 px-4 py-3 text-[16px]">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <span>Operaciones</span>
+                </a>
+
+                <a href="history.html"
+                    class="lulo-nav-item flex items-center gap-3.5 px-4 py-3 text-[16px]">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                    <span>Historial</span>
+                </a>
+
+                <a href="profile.html"
+                    class="lulo-nav-item flex items-center gap-3.5 px-4 py-3 text-[16px]">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span>Perfil</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="hidden lg:block pt-6">
+            <button id="logout" type="button"
+                class="lulo-nav-item w-full flex items-center gap-3.5 px-4 py-3 text-[16px] text-left cursor-pointer">
+                <i data-lucide="log-out" class="w-5 h-5"></i>
+                <span>Cerrar sesión</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 min-w-0 p-6 md:p-8 lg:px-12 lg:py-8 max-w-6xl mx-auto w-full space-y-6">
+
+        <header class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-[14px] text-[#A0AEC0]">Tu espacio financiero</p>
+                <h1 id="greeting" class="text-[32px] font-bold leading-tight mt-1">
+                    Hola
+                </h1>
+            </div>
+        </header>
+
+        <p id="message" role="status" class="text-[14px] text-[#A0AEC0]">
+            Cargando información...
+        </p>
+
+        <!-- Saldo consolidado -->
+        <section aria-label="Saldo consolidado"
+            class="rounded-3xl bg-[#E8FF00] text-[#141824] p-6 md:p-8 animate__animated animate__fadeIn">
+            <div class="flex justify-between items-center gap-2">
+                <p class="text-[15px] font-semibold">Saldo consolidado</p>
+                <button id="toggle-balance" type="button" aria-label="Ocultar saldo" aria-pressed="false"
+                    class="p-2 rounded-xl bg-[#141824]/10 hover:bg-[#141824]/20 transition-colors cursor-pointer">
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p id="total" class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-4 break-all">
+                —
+            </p>
+
+            <p class="mt-3 text-sm font-medium opacity-80">
+                COP · Todas tus cuentas
+            </p>
+        </section>
+
+        <!-- Accesos rápidos -->
+        <section aria-label="Accesos rápidos">
+            <h2 class="text-[18px] font-semibold mb-4">
+                Accesos rápidos
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <a href="operations.html?op=transfer-own"
+                    class="lulo-card lulo-card--interactive p-4 flex items-center gap-3.5 group">
+                    <span class="lulo-badge lulo-badge--lime">
+                        <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                    </span>
+                    <span class="text-[15px] font-semibold group-hover:text-[#E8FF00] transition-colors">
+                        Transferir
+                    </span>
+                </a>
+
+                <a href="operations.html?op=deposit"
+                    class="lulo-card lulo-card--interactive p-4 flex items-center gap-3.5 group">
+                    <span class="lulo-badge lulo-badge--peach">
+                        <i data-lucide="plus" class="w-5 h-5"></i>
+                    </span>
+                    <span class="text-[15px] font-semibold group-hover:text-[#E8FF00] transition-colors">
+                        Depositar
+                    </span>
+                </a>
+
+                <a href="operations.html?op=withdraw"
+                    class="lulo-card lulo-card--interactive p-4 flex items-center gap-3.5 group">
+                    <span class="lulo-badge lulo-badge--lavender">
+                        <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                    </span>
+                    <span class="text-[15px] font-semibold group-hover:text-[#E8FF00] transition-colors">
+                        Retirar
+                    </span>
+                </a>
+
+                <a href="history.html"
+                    class="lulo-card lulo-card--interactive p-4 flex items-center gap-3.5 group">
+                    <span class="lulo-badge lulo-badge--blue">
+                        <i data-lucide="history" class="w-5 h-5"></i>
+                    </span>
+                    <span class="text-[15px] font-semibold group-hover:text-[#E8FF00] transition-colors">
+                        Historial
+                    </span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Cuentas -->
+        <section aria-label="Mis cuentas">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-[18px] font-semibold">
+                    Mis cuentas
+                </h2>
+                <a class="text-[14px] font-semibold text-[#E8FF00] hover:underline" href="accounts.html">
+                    Ver cuentas
+                </a>
+            </div>
+
+            <div id="accounts" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- Movimientos recientes -->
+        <section aria-label="Movimientos recientes" class="lulo-card p-6">
+            <div class="flex justify-between items-center mb-5">
+                <h2 class="text-[18px] font-semibold">
+                    Movimientos recientes
+                </h2>
+                <a class="text-[14px] font-semibold text-[#E8FF00] hover:underline" href="history.html">
+                    Ver todos
+                </a>
+            </div>
+
+            <div id="recent" class="divide-y divide-white/5"></div>
+        </section>
+
+    </main>
+
+    <script>
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    </script>
+    <script type="module" src="../js/dashboard.js"></script>
+</body>
+
+</html>
