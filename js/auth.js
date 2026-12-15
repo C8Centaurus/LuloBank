@@ -7,7 +7,7 @@ const CLAVE_SESION = "session";
 const LOGIN_URL = new URL("../index.html", import.meta.url).href;
 
 // Página a la que se va después de iniciar sesión
-export const HOME_URL = new URL("../pages/operations.html", import.meta.url).href;
+export const HOME_URL = new URL("../pages/accounts.html", import.meta.url).href;
 
 // Guarda la sesión cuando el usuario inicia sesión.
 // Nunca se guarda la contraseña.
