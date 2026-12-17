@@ -6,8 +6,8 @@
       "document": "1000000001",
       "birthDate": "1998-05-14",
       "email": "laura@correo.com",
-      "phone": "3000000000",
-      "password": "Demo1234*",
+      "phone": "3508931234",
+      "password": "l1234567",
       "role": "client",
       "createdAt": "2026-01-10T10:00:00Z"
     },
@@ -32,6 +32,39 @@
       "password": "Demo1234*",
       "role": "client",
       "createdAt": "2026-01-12T10:00:00Z"
+    },
+    {
+      "name": "Miguel",
+      "document": "1000000222",
+      "birthDate": "2007-07-07",
+      "email": "miguel@gmail.com",
+      "phone": "3000000000",
+      "password": "miguelangel1",
+      "role": "client",
+      "createdAt": "2026-12-15T19:33:21.848Z",
+      "id": "LZJu4u7"
+    },
+    {
+      "name": "Darkfisher",
+      "document": "1012345678",
+      "birthDate": "1997-12-12",
+      "email": "prueba@correo.com",
+      "phone": "3011234567",
+      "password": "master34",
+      "role": "client",
+      "createdAt": "2026-12-15T19:37:29.902Z",
+      "id": "rRHsugo"
+    },
+    {
+      "name": "juliana daria",
+      "document": "100000000",
+      "birthDate": "1970-12-12",
+      "email": "juli@hotmail.com",
+      "phone": "3254545454",
+      "password": "juli12345",
+      "role": "client",
+      "createdAt": "2026-12-16T21:23:57.760Z",
+      "id": "qBeAENOFT7E"
     }
   ],
   "accounts": [
@@ -40,7 +73,7 @@
       "userId": 1,
       "number": "4001234567",
       "type": "savings",
-      "balance": 1550000,
+      "balance": 1500000,
       "status": "active",
       "createdAt": "2026-01-10T10:05:00Z"
     },
@@ -49,16 +82,16 @@
       "userId": 1,
       "number": "4001234568",
       "type": "checking",
-      "balance": 700000,
+      "balance": 901000,
       "status": "active",
       "createdAt": "2026-01-10T10:06:00Z"
     },
     {
       "id": "3",
       "userId": 2,
-      "number": "4001234569",
+      "number": "3",
       "type": "savings",
-      "balance": 2000000,
+      "balance": 2020000,
       "status": "active",
       "createdAt": "2026-01-11T10:05:00Z"
     },
@@ -70,6 +103,51 @@
       "status": "blocked",
       "createdAt": "2026-12-15T15:52:20.284Z",
       "id": "T65kbJI"
+    },
+    {
+      "userId": "LZJu4u7",
+      "number": "4002531245",
+      "type": "savings",
+      "balance": 200000000,
+      "status": "active",
+      "createdAt": "2026-12-15T19:33:59.951Z",
+      "id": "S3ghadC"
+    },
+    {
+      "userId": "rRHsugo",
+      "number": "4001914012",
+      "type": "savings",
+      "balance": 1875000,
+      "status": "active",
+      "createdAt": "2026-12-15T19:38:06.235Z",
+      "id": "nQnbhWl"
+    },
+    {
+      "userId": "rRHsugo",
+      "number": "4004306613",
+      "type": "checking",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-15T19:38:11.319Z",
+      "id": "R5m-etE"
+    },
+    {
+      "userId": "qBeAENOFT7E",
+      "number": "4002055068",
+      "type": "savings",
+      "balance": 1680000,
+      "status": "active",
+      "createdAt": "2026-12-16T21:25:13.112Z",
+      "id": "dTjzhOHurn4"
+    },
+    {
+      "userId": "qBeAENOFT7E",
+      "number": "4003996053",
+      "type": "checking",
+      "balance": 302985,
+      "status": "active",
+      "createdAt": "2026-12-16T21:27:24.273Z",
+      "id": "Lay8jSD9Xq8"
     }
   ],
   "transactions": [
@@ -132,6 +210,176 @@
       "balanceAfter": 700000,
       "date": "2026-12-15T15:45:03.206Z",
       "id": "ImKJAlS"
+    },
+    {
+      "accountId": "S3ghadC",
+      "type": "deposit",
+      "amount": 200000000,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 200000000,
+      "date": "2026-12-15T19:34:20.188Z",
+      "id": "81SPuYM"
+    },
+    {
+      "accountId": "nQnbhWl",
+      "type": "deposit",
+      "amount": 2000000,
+      "description": "Me lo merezco",
+      "targetAccount": null,
+      "balanceAfter": 2000000,
+      "date": "2026-12-15T19:38:58.177Z",
+      "id": "6VP8DF6"
+    },
+    {
+      "accountId": "nQnbhWl",
+      "type": "withdrawal",
+      "amount": 20000,
+      "description": "Almuerzo",
+      "targetAccount": null,
+      "balanceAfter": 1980000,
+      "date": "2026-12-15T19:39:24.985Z",
+      "id": "G9Vdwd8"
+    },
+    {
+      "accountId": "R5m-etE",
+      "type": "deposit",
+      "amount": 100000,
+      "description": "Transferencia desde 4001914012",
+      "targetAccount": "4001914012",
+      "balanceAfter": 100000,
+      "date": "2026-12-15T19:39:49.570Z",
+      "id": "5I0lC8p-WGw"
+    },
+    {
+      "accountId": "nQnbhWl",
+      "type": "transfer",
+      "amount": 5000,
+      "description": "Para que mekatee",
+      "targetAccount": "4001234567",
+      "balanceAfter": 1875000,
+      "date": "2026-12-15T19:45:24.654Z",
+      "id": "MlT6ByJBaeE"
+    },
+    {
+      "accountId": "1",
+      "type": "deposit",
+      "amount": 5000,
+      "description": "Transferencia recibida de 4001914012",
+      "targetAccount": "4001914012",
+      "balanceAfter": 1555000,
+      "date": "2026-12-15T19:45:24.654Z",
+      "id": "vWNSIzac_Nc"
+    },
+    {
+      "accountId": "1",
+      "type": "deposit",
+      "amount": 3001,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 1553001,
+      "date": "2026-12-16T21:19:44.145Z",
+      "id": "UkQPgKQkoQs"
+    },
+    {
+      "accountId": "dTjzhOHurn4",
+      "type": "deposit",
+      "amount": 2000000,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 2000000,
+      "date": "2026-12-16T21:28:47.677Z",
+      "id": "sdIBlHxf9g8"
+    },
+    {
+      "accountId": "Lay8jSD9Xq8",
+      "type": "deposit",
+      "amount": 2985,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 2985,
+      "date": "2026-12-16T21:29:45.733Z",
+      "id": "68Ea3yaw1Ww"
+    },
+    {
+      "accountId": "dTjzhOHurn4",
+      "type": "transfer",
+      "amount": 300000,
+      "description": "Transferencia entre mis cuentas",
+      "targetAccount": "4003996053",
+      "balanceAfter": 1700000,
+      "date": "2026-12-16T21:30:39.769Z",
+      "id": "Nje7OSue1Es"
+    },
+    {
+      "accountId": "Lay8jSD9Xq8",
+      "type": "deposit",
+      "amount": 300000,
+      "description": "Transferencia desde 4002055068",
+      "targetAccount": "4002055068",
+      "balanceAfter": 302985,
+      "date": "2026-12-16T21:30:39.769Z",
+      "id": "s9hiNVwnqO0"
+    },
+    {
+      "accountId": "dTjzhOHurn4",
+      "type": "transfer",
+      "amount": 20000,
+      "description": "Transferencia a tercero",
+      "targetAccount": "4001234569",
+      "balanceAfter": 1680000,
+      "date": "2026-12-16T21:32:04.418Z",
+      "id": "sWRr29UyS4I"
+    },
+    {
+      "accountId": "3",
+      "type": "deposit",
+      "amount": 20000,
+      "description": "Transferencia recibida de 4002055068",
+      "targetAccount": "4002055068",
+      "balanceAfter": 2020000,
+      "date": "2026-12-16T21:32:04.418Z",
+      "id": "VcIPDnDdZ30"
+    },
+    {
+      "accountId": "1",
+      "type": "deposit",
+      "amount": 7000,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 1560001,
+      "date": "2026-12-17T00:36:33.951Z",
+      "id": "e3ScsOjPUik"
+    },
+    {
+      "accountId": "1",
+      "type": "withdrawal",
+      "amount": 60001,
+      "description": "Retiro de cuenta",
+      "targetAccount": null,
+      "balanceAfter": 1500000,
+      "date": "2026-12-17T00:37:05.294Z",
+      "id": "9x-KXlaR6dw"
+    },
+    {
+      "accountId": "2",
+      "type": "deposit",
+      "amount": 200000,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 900000,
+      "date": "2026-12-17T00:44:57.665Z",
+      "id": "tJHRntZY208"
+    },
+    {
+      "accountId": "2",
+      "type": "deposit",
+      "amount": 1000,
+      "description": "Depósito a cuenta",
+      "targetAccount": null,
+      "balanceAfter": 901000,
+      "date": "2026-12-17T17:26:19.006Z",
+      "id": "DJh33cWFzhU"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
