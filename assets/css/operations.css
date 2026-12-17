@@ -1,0 +1,125 @@
+:root {
+  --color-lime: #E8FF00;
+  --color-dark: #202538;
+  --color-sidebar: #181C2C;
+  --color-card: #303952;
+  --color-white: #FFFFFF;
+  --color-light: #F4F5F7;
+  --color-muted: #A0AEC0;
+
+  --color-lavender: #EBD9FF;
+  --color-pastel-blue: #D9F1FC;
+  --color-peach: #FFE3D8;
+  --color-pastel-yellow: #FFF4B5;
+
+  --color-success: #22C55E;
+  --color-error: #EF4444;
+
+  --font-main: 'Plus Jakarta Sans', Arial, sans-serif;
+  --radius-card: 16px;
+  --radius-input: 8px;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+}
+
+body {
+  font-family: var(--font-main);
+  background-color: var(--color-dark);
+  color: var(--color-white);
+  overflow-x: hidden;
+}
+
+.lulo-sidebar {
+  background-color: var(--color-sidebar);
+  border-color: var(--border-subtle);
+}
+
+.lulo-nav-item {
+  color: var(--color-muted);
+  border-radius: 12px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lulo-nav-item:hover {
+  color: var(--color-white);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.lulo-nav-item--active {
+  color: var(--color-lime);
+  background-color: rgba(232, 255, 0, 0.08);
+  font-weight: 600;
+}
+
+.lulo-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.lulo-card--interactive {
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.lulo-card--interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(232, 255, 0, 0.45);
+}
+
+.lulo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #141824;
+  flex-shrink: 0;
+}
+
+.lulo-badge--yellow {
+  background-color: var(--color-pastel-yellow);
+}
+
+.lulo-badge--lavender {
+  background-color: var(--color-lavender);
+}
+
+.lulo-badge--blue {
+  background-color: var(--color-pastel-blue);
+}
+
+.lulo-badge--peach {
+  background-color: var(--color-peach);
+}
+
+.lulo-field {
+  background-color: var(--color-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  transition: border-color 0.2s ease;
+}
+
+.lulo-field:focus-within {
+  border-color: var(--color-lime);
+}
+
+.lulo-btn-primary {
+  background-color: var(--color-lime);
+  color: #141824;
+  font-weight: 700;
+  border-radius: 12px;
+  transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+.lulo-btn-primary:hover {
+  filter: brightness(0.95);
+}
+
+.lulo-btn-primary:active {
+  transform: scale(0.99);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
