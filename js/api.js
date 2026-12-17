@@ -43,7 +43,12 @@ export const createAccount = (account) =>
   request("/accounts", { method: "POST", body: JSON.stringify(account) });
 export const updateAccount = (id, data) =>
   request(`/accounts/${id}`, { method: "PATCH", body: JSON.stringify(data) });
-export const getTransactionsByAccount = (accountId) =>
-  request(`/transactions?accountId=${accountId}&_sort=date&_order=desc`);
+export const getTransactionsByAccount = async (accountId) => {
+  const transactions = await request("/transactions");
+
+  return transactions
+    .filter((transaction) => String(transaction.accountId) === String(accountId))
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+};
 export const createTransaction = (transaction) =>
   request("/transactions", { method: "POST", body: JSON.stringify(transaction) });
